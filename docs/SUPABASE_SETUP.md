@@ -230,6 +230,11 @@ create policy "Users can update own profile"
   on profiles for update
   using (auth.uid() = id);
 
+-- 사용자는 자신의 프로필만 생성 가능 (자동 트리거 실패 시 대비)
+create policy "Users can insert own profile"
+  on profiles for insert
+  with check (auth.uid() = id);
+
 -- works 테이블 RLS 활성화
 alter table works enable row level security;
 

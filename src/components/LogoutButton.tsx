@@ -27,7 +27,7 @@ export default function LogoutButton() {
                 fontWeight: 500,
             }}
         >
-            Logout
+            로그아웃
         </button>
     )
 }

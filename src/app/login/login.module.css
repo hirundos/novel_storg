@@ -10,7 +10,7 @@
     width: 100%;
     max-width: 400px;
     padding: 40px;
-    border: 1px solid #eaeaea;
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     background: #fff;
     text-align: center;
@@ -30,7 +30,7 @@
 
 .input {
     padding: 12px;
-    border: 1px solid #eaeaea;
+    border: 1px solid var(--border-color);
     border-radius: 4px;
     font-size: 1rem;
 }
@@ -48,22 +48,4 @@
 
 .button:hover {
     opacity: 0.8;
-}
-
-@media (prefers-color-scheme: dark) {
-    .card {
-        background: #111;
-        border-color: #333;
-    }
-
-    .input {
-        background: #222;
-        border-color: #444;
-        color: #fff;
-    }
-
-    .button {
-        background: #fff;
-        color: #000;
-    }
 }

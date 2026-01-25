@@ -1,10 +1,11 @@
 'use server'
 
-import { supabase } from '@/lib/supabase'
+import { createClient } from '@/lib/supabase-server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 export async function deleteCharacter(workId: string, charId: string) {
+    const supabase = await createClient();
     const { error } = await supabase.from('characters').delete().eq('id', charId)
     if (error) {
         throw new Error(error.message)
@@ -36,6 +37,7 @@ export async function upsertCharacter(prevState: any, formData: FormData) {
     }
 
     let error;
+    const supabase = await createClient();
     if (id) {
         const res = await supabase.from('characters').update(payload).eq('id', id)
         error = res.error

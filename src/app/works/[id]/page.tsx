@@ -1,7 +1,8 @@
-import { supabase } from '@/lib/supabase';
+import { createClient } from '@/lib/supabase-server';
 
 export default async function WorkOverview({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
+    const supabase = await createClient();
     const { data: work } = await supabase.from('works').select('*').eq('id', id).single();
 
     if (!work) return null;
@@ -9,10 +10,10 @@ export default async function WorkOverview({ params }: { params: Promise<{ id: s
     return (
         <div>
             <div style={{ marginBottom: '20px' }}>
-                <strong>Genre:</strong> {work.genre || 'None'}
+                <strong>장르:</strong> {work.genre || '미지정'}
             </div>
             <div>
-                <strong>Description:</strong>
+                <strong>줄거리:</strong>
                 <p style={{ marginTop: '8px', lineHeight: '1.6' }}>{work.description}</p>
             </div>
         </div>

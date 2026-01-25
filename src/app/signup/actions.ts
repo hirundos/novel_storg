@@ -38,7 +38,7 @@ export async function signup(formData: FormData) {
                 id: authData.user.id,
                 email: authData.user.email!,
                 display_name: displayName || null,
-            } as any)
+            })
 
         if (profileError) {
             console.error('Profile creation error:', profileError)

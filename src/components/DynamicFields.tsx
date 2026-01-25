@@ -61,13 +61,13 @@ export default function DynamicFields({ label, initialData, onChange }: DynamicF
             {fields.map((item, index) => (
                 <div key={index} style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
                     <input
-                        placeholder="Key (e.g. Age)"
+                        placeholder="항목 (예: 나이, 별명)"
                         value={item.key}
                         onChange={(e) => handleChange(index, 'key', e.target.value)}
                         style={{ flex: 1, padding: '8px', border: '1px solid #ddd', borderRadius: '4px' }}
                     />
                     <input
-                        placeholder="Value"
+                        placeholder="내용"
                         value={item.value}
                         onChange={(e) => handleChange(index, 'value', e.target.value)}
                         style={{ flex: 2, padding: '8px', border: '1px solid #ddd', borderRadius: '4px' }}
@@ -89,7 +89,7 @@ export default function DynamicFields({ label, initialData, onChange }: DynamicF
                     color: '#0070f3', background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.9rem'
                 }}
             >
-                <Plus size={16} /> Add Field
+                <Plus size={16} /> 항목 추가
             </button>
         </div>
     );

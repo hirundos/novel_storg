@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { createClient } from '@/lib/supabase-server';
 import Search from '@/components/Search';
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
@@ -13,6 +13,7 @@ export default async function RulesPage({
     const { id } = await params;
     const { query } = await searchParams;
 
+    const supabase = await createClient();
     let dbQuery = supabase
         .from('world_rules')
         .select('*')
@@ -28,7 +29,7 @@ export default async function RulesPage({
     return (
         <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                <h2>World Rules</h2>
+                <h2>세계관 설정</h2>
                 <Link
                     href={`/works/${id}/rules/new`}
                     style={{
@@ -41,11 +42,11 @@ export default async function RulesPage({
                         borderRadius: '4px'
                     }}
                 >
-                    <Plus size={16} /> Add Rule
+                    <Plus size={16} /> 설정 추가
                 </Link>
             </div>
 
-            <Search placeholder="Search rules..." />
+            <Search placeholder="규칙 검색..." />
 
             <div style={{ display: 'grid', gap: '16px' }}>
                 {rules?.map((rule) => (

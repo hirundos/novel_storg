@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { createClient } from '@/lib/supabase-server';
 import CharacterForm from '../character-form';
 import { notFound } from 'next/navigation';
 
@@ -9,6 +9,7 @@ export default async function EditCharacterPage({
 }) {
     const { id: workId, charId } = await params;
 
+    const supabase = await createClient();
     const { data: character } = await supabase
         .from('characters')
         .select('*')

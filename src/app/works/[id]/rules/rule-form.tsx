@@ -22,7 +22,7 @@ function SubmitButton() {
                 opacity: pending ? 0.7 : 1
             }}
         >
-            {pending ? 'Saving...' : 'Save Rule'}
+            {pending ? '저장 중...' : '규칙 저장'}
         </button>
     );
 }
@@ -31,7 +31,7 @@ export default function RuleForm({ workId, rule }: { workId: string, rule?: any 
     const [constraints, setConstraints] = useState(rule?.constraints || {});
 
     const handleDelete = async () => {
-        if (confirm('Are you sure you want to delete this rule?')) {
+        if (confirm('정말로 이 규칙을 삭제하시겠습니까?')) {
             await deleteRule(workId, rule.id);
         }
     };
@@ -39,7 +39,7 @@ export default function RuleForm({ workId, rule }: { workId: string, rule?: any 
     return (
         <div style={{ maxWidth: '800px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
-                <h1>{rule ? 'Edit Rule' : 'New World Rule'}</h1>
+                <h1>{rule ? '규칙 수정' : '새 세계관 규칙'}</h1>
                 {rule && (
                     <button onClick={handleDelete} style={{ color: 'red', background: 'none', border: 'none', cursor: 'pointer' }}>
                         <Trash size={20} />
@@ -57,18 +57,18 @@ export default function RuleForm({ workId, rule }: { workId: string, rule?: any 
                 {rule && <input type="hidden" name="id" value={rule.id} />}
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <label style={{ fontWeight: 500 }}>Category *</label>
-                    <input name="category" required defaultValue={rule?.category} placeholder="Magic, Physics, Law..." style={{ padding: '8px', border: '1px solid #ddd', borderRadius: '4px' }} />
+                    <label style={{ fontWeight: 500 }}>카테고리 *</label>
+                    <input name="category" required defaultValue={rule?.category} placeholder="마법, 물리 법칙, 법률..." style={{ padding: '8px', border: '1px solid #ddd', borderRadius: '4px' }} />
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <label style={{ fontWeight: 500 }}>Rule Content *</label>
+                    <label style={{ fontWeight: 500 }}>규칙 내용 *</label>
                     <textarea name="content" required defaultValue={rule?.content} style={{ padding: '8px', border: '1px solid #ddd', borderRadius: '4px', minHeight: '150px' }} />
                 </div>
 
                 <hr style={{ border: 'none', borderTop: '1px solid #eaeaea' }} />
 
-                <DynamicFields label="Constraints / Limits" initialData={constraints} onChange={setConstraints} />
+                <DynamicFields label="제약사항 / 한계" initialData={constraints} onChange={setConstraints} />
 
                 <div style={{ marginTop: '20px' }}>
                     <SubmitButton />

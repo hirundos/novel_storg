@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { createClient } from '@/lib/supabase-server';
 import Search from '@/components/Search';
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
@@ -13,6 +13,7 @@ export default async function CharactersPage({
     const { id } = await params;
     const { query } = await searchParams;
 
+    const supabase = await createClient();
     let dbQuery = supabase
         .from('characters')
         .select('id, name, role, notes')
@@ -28,7 +29,7 @@ export default async function CharactersPage({
     return (
         <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                <h2>Characters</h2>
+                <h2>등장인물</h2>
                 <Link
                     href={`/works/${id}/characters/new`}
                     style={{
@@ -41,11 +42,11 @@ export default async function CharactersPage({
                         borderRadius: '4px'
                     }}
                 >
-                    <Plus size={16} /> Add Character
+                    <Plus size={16} /> 인물 추가
                 </Link>
             </div>
 
-            <Search placeholder="Search characters..." />
+            <Search placeholder="인물 검색..." />
 
             <div style={{ display: 'grid', gap: '16px' }}>
                 {characters?.map((char) => (

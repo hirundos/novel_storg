@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { supabase } from '@/lib/supabase';
+import { createClient } from '@/lib/supabase-server';
 import styles from './layout.module.css';
 import { notFound } from 'next/navigation';
+import WorkNav from './work-nav';
 
 export default async function WorkLayout({
     children,
@@ -13,6 +14,7 @@ export default async function WorkLayout({
     const { id } = await params;
 
     // Fetch work
+    const supabase = await createClient();
     const { data: work, error } = await supabase
         .from('works')
         .select('*')
@@ -28,13 +30,9 @@ export default async function WorkLayout({
             <header className={styles.header}>
                 <div className={styles.titleWrapper}>
                     <h1 className={styles.title}>{work.title}</h1>
-                    <Link href="/">Back to Home</Link>
+                    <Link href="/">서재로 돌아가기</Link>
                 </div>
-                <nav className={styles.nav}>
-                    <Link href={`/works/${id}`} className={styles.link}>Overview</Link>
-                    <Link href={`/works/${id}/characters`} className={styles.link}>Characters</Link>
-                    <Link href={`/works/${id}/rules`} className={styles.link}>World Rules</Link>
-                </nav>
+                <WorkNav id={id} />
             </header>
             <main>
                 {children}

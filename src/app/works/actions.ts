@@ -16,12 +16,16 @@ export async function createWork(formData: FormData) {
         throw new Error('Not authenticated')
     }
 
+    // Ensure profile exists before creating work (fixes FK constraint error)
+    const { ensureProfile } = await import('@/lib/auth-helpers')
+    await ensureProfile(supabase)
+
     const { error } = await supabase.from('works').insert({
         title,
         genre,
         description,
         user_id: user.id
-    } as any)
+    })
 
     if (error) {
         console.error(error)

@@ -6,7 +6,7 @@
 
 .header {
     margin-bottom: 24px;
-    border-bottom: 1px solid #eaeaea;
+    border-bottom: 1px solid var(--border-color);
 }
 
 .titleWrapper {
@@ -27,35 +27,21 @@
 }
 
 .link {
-    padding: 12px 4px;
+    padding: 8px 12px;
     font-size: 1rem;
     color: #666;
-    border-bottom: 2px solid transparent;
-    transition: color 0.2s, border-color 0.2s;
+    border-radius: 4px;
+    transition: background-color 0.2s, color 0.2s;
+    text-decoration: none;
 }
 
 .link:hover {
     color: #000;
+    background-color: #EBEBEB;
 }
 
 .activeLink {
     color: #000;
-    border-bottom-color: #000;
-    font-weight: 500;
-}
-
-@media (prefers-color-scheme: dark) {
-    .header {
-        border-color: #333;
-    }
-
-    .link {
-        color: #999;
-    }
-
-    .link:hover,
-    .activeLink {
-        color: #fff;
-        border-bottom-color: #fff;
-    }
+    font-weight: 600;
+    background-color: #E0E0E0;
 }

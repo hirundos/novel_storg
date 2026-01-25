@@ -5,30 +5,30 @@ export default function LoginPage() {
     return (
         <div className={styles.container}>
             <div className={styles.card}>
-                <h1 className={styles.title}>Novel Storg Login</h1>
+                <h1 className={styles.title}>Novel Storg 로그인</h1>
                 <form action={login} className={styles.form}>
                     <input
                         name="email"
                         type="email"
-                        placeholder="Email"
+                        placeholder="이메일"
                         required
                         className={styles.input}
                     />
                     <input
                         name="password"
                         type="password"
-                        placeholder="Password"
+                        placeholder="비밀번호"
                         required
                         className={styles.input}
                     />
                     <button type="submit" className={styles.button}>
-                        Login
+                        로그인
                     </button>
                 </form>
                 <p style={{ marginTop: '16px', fontSize: '0.9rem', color: '#666' }}>
-                    Don't have an account?{' '}
+                    계정이 없으신가요?{' '}
                     <a href="/signup" style={{ color: '#000', fontWeight: 600 }}>
-                        Sign Up
+                        회원가입
                     </a>
                 </p>
             </div>

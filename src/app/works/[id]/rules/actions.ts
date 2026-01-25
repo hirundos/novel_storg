@@ -1,10 +1,11 @@
 'use server'
 
-import { supabase } from '@/lib/supabase'
+import { createClient } from '@/lib/supabase-server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 export async function deleteRule(workId: string, ruleId: string) {
+    const supabase = await createClient();
     const { error } = await supabase.from('world_rules').delete().eq('id', ruleId)
     if (error) {
         throw new Error(error.message)
@@ -30,6 +31,7 @@ export async function upsertRule(prevState: any, formData: FormData) {
     }
 
     let error;
+    const supabase = await createClient();
     if (id) {
         const res = await supabase.from('world_rules').update(payload).eq('id', id)
         error = res.error

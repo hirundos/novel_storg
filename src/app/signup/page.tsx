@@ -5,37 +5,37 @@ export default function SignupPage() {
     return (
         <div className={styles.container}>
             <div className={styles.card}>
-                <h1 className={styles.title}>Create Account</h1>
+                <h1 className={styles.title}>회원가입</h1>
                 <form action={signup} className={styles.form}>
                     <input
                         name="displayName"
                         type="text"
-                        placeholder="Display Name (optional)"
+                        placeholder="필명 (선택사항)"
                         className={styles.input}
                     />
                     <input
                         name="email"
                         type="email"
-                        placeholder="Email"
+                        placeholder="이메일"
                         required
                         className={styles.input}
                     />
                     <input
                         name="password"
                         type="password"
-                        placeholder="Password (min 6 characters)"
+                        placeholder="비밀번호 (6자 이상)"
                         required
                         minLength={6}
                         className={styles.input}
                     />
                     <button type="submit" className={styles.button}>
-                        Sign Up
+                        가입하기
                     </button>
                 </form>
                 <p style={{ marginTop: '16px', fontSize: '0.9rem', color: '#666' }}>
-                    Already have an account?{' '}
+                    이미 계정이 있으신가요?{' '}
                     <a href="/login" style={{ color: '#000', fontWeight: 600 }}>
-                        Login
+                        로그인
                     </a>
                 </p>
             </div>

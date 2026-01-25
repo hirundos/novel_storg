@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { createClient } from '@/lib/supabase-server';
 import RuleForm from '../rule-form';
 import { notFound } from 'next/navigation';
 
@@ -9,6 +9,7 @@ export default async function EditRulePage({
 }) {
     const { id: workId, ruleId } = await params;
 
+    const supabase = await createClient();
     const { data: rule } = await supabase
         .from('world_rules')
         .select('*')
