@@ -60,22 +60,22 @@ export default function ArcForm({ workId, arc }: { workId: string, arc?: any }) 
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        <label style={{ fontWeight: 600 }}>시작 회차</label>
+                        <label style={{ fontWeight: 600 }}>예상 분량 (화수)</label>
+                        <input
+                            name="estimated_length"
+                            type="number"
+                            defaultValue={arc?.estimated_length}
+                            placeholder="예: 5"
+                            style={{ padding: '10px', border: '1px solid var(--border-color)', borderRadius: '4px' }}
+                        />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <label style={{ fontWeight: 600 }}>목표 시작 회차 (선택)</label>
                         <input
                             name="start_chapter"
                             type="number"
                             defaultValue={arc?.start_chapter}
                             placeholder="1"
-                            style={{ padding: '10px', border: '1px solid var(--border-color)', borderRadius: '4px' }}
-                        />
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        <label style={{ fontWeight: 600 }}>종료 회차</label>
-                        <input
-                            name="end_chapter"
-                            type="number"
-                            defaultValue={arc?.end_chapter}
-                            placeholder="25"
                             style={{ padding: '10px', border: '1px solid var(--border-color)', borderRadius: '4px' }}
                         />
                     </div>

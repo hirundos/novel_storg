@@ -204,6 +204,8 @@ export interface Database {
                     summary: string | null
                     start_chapter: number | null
                     end_chapter: number | null
+                    estimated_length: number | null
+                    sort_order: number
                 }
                 Insert: {
                     id?: string
@@ -212,6 +214,8 @@ export interface Database {
                     summary?: string | null
                     start_chapter?: number | null
                     end_chapter?: number | null
+                    estimated_length?: number | null
+                    sort_order?: number
                 }
                 Update: {
                     id?: string
@@ -220,6 +224,8 @@ export interface Database {
                     summary?: string | null
                     start_chapter?: number | null
                     end_chapter?: number | null
+                    estimated_length?: number | null
+                    sort_order?: number
                 }
                 Relationships: [
                     {
@@ -341,6 +347,40 @@ export interface Database {
                 Relationships: [
                     {
                         foreignKeyName: "rag_documents_work_id_fkey"
+                        columns: ["work_id"]
+                        referencedRelation: "works"
+                        referencedColumns: ["id"]
+                    }
+                ]
+            }
+            attribute_templates: {
+                Row: {
+                    id: string
+                    work_id: string
+                    name: string
+                    category: string
+                    content: Json
+                    created_at: string
+                }
+                Insert: {
+                    id?: string
+                    work_id: string
+                    name: string
+                    category: string
+                    content: Json
+                    created_at?: string
+                }
+                Update: {
+                    id?: string
+                    work_id?: string
+                    name?: string
+                    category?: string
+                    content?: Json
+                    created_at?: string
+                }
+                Relationships: [
+                    {
+                        foreignKeyName: "attribute_templates_work_id_fkey"
                         columns: ["work_id"]
                         referencedRelation: "works"
                         referencedColumns: ["id"]

@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { ensureProfile } from '@/lib/auth-helpers'
 
-export async function upsertArc(prevState: any, formData: FormData) {
+export async function upsertArc(formData: FormData) {
     const supabase = await createClient()
     await ensureProfile(supabase)
 
@@ -14,14 +14,14 @@ export async function upsertArc(prevState: any, formData: FormData) {
     const title = formData.get('title') as string
     const summary = formData.get('summary') as string
     const startChapter = formData.get('start_chapter') ? parseInt(formData.get('start_chapter') as string) : null
-    const endChapter = formData.get('end_chapter') ? parseInt(formData.get('end_chapter') as string) : null
+    const estimatedLength = formData.get('estimated_length') ? parseInt(formData.get('estimated_length') as string) : null
 
     const data = {
         work_id: workId,
         title,
         summary,
         start_chapter: startChapter,
-        end_chapter: endChapter,
+        estimated_length: estimatedLength,
     }
 
     if (id) {

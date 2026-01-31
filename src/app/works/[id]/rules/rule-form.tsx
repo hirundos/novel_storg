@@ -68,7 +68,13 @@ export default function RuleForm({ workId, rule }: { workId: string, rule?: any 
 
                 <hr style={{ border: 'none', borderTop: '1px solid #eaeaea' }} />
 
-                <DynamicFields label="제약사항 / 한계" initialData={constraints} onChange={setConstraints} />
+                <DynamicFields
+                    label="제약사항 / 한계"
+                    initialData={constraints}
+                    onChange={setConstraints}
+                    workId={workId}
+                    category="constraints"
+                />
 
                 <div style={{ marginTop: '20px' }}>
                     <SubmitButton />

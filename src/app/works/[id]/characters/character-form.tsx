@@ -77,9 +77,9 @@ export default function CharacterForm({ workId, character }: { workId: string, c
 
                 <hr style={{ border: 'none', borderTop: '1px solid #eaeaea' }} />
 
-                <DynamicFields label="특성 (성격 등)" initialData={traits} onChange={setTraits} />
-                <DynamicFields label="외형" initialData={appearance} onChange={setAppearance} />
-                <DynamicFields label="능력 / 기술" initialData={abilities} onChange={setAbilities} />
+                <DynamicFields label="특성 (성격 등)" initialData={traits} onChange={setTraits} workId={workId} category="traits" />
+                <DynamicFields label="외형" initialData={appearance} onChange={setAppearance} workId={workId} category="appearance" />
+                <DynamicFields label="능력 / 기술" initialData={abilities} onChange={setAbilities} workId={workId} category="abilities" />
 
                 <div style={{ marginTop: '20px' }}>
                     <SubmitButton />

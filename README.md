@@ -67,6 +67,19 @@ npm run dev
 - ✅ **캐릭터 관리**: 작품별 캐릭터 정보 관리
 - ✅ **세계관 규칙**: 작품의 세계관 설정 관리
 - ✅ **챕터 관리**: 챕터별 내용 작성 및 관리
+- ✅ **속성 템플릿 시스템**: 반복 입력되는 캐릭터 속성을 템플릿으로 저장/재사용
+
+### 🆕 속성 템플릿 시스템
+
+캐릭터의 특성, 외형, 능력 등을 템플릿으로 저장하여 재사용할 수 있습니다.
+
+**추가 마이그레이션 필요**: Supabase SQL Editor에서 `docs/sql/add_attribute_templates.sql` 실행
+
+```bash
+# 템플릿 테이블 생성
+# Supabase Dashboard → SQL Editor에서 실행
+cat docs/sql/add_attribute_templates.sql
+```
 
 ## 🛠️ 기술 스택
 
