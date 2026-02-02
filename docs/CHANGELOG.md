@@ -1,5 +1,86 @@
 # 변경 이력 (Changelog)
 
+## [2026-02-02] UI/UX 개선 - Notebook Aesthetic
+
+### 추가된 기능
+- **한글 타이포그래피 개선**: Pretendard (Sans-serif)와 Noto Serif KR (Serif) 웹폰트 적용
+- **모노크롬 컬러 시스템**: Jet Black (#1A1A1A) Primary, Warm Grey (#8C8C8C) Secondary 도입
+- **조화로운 경고 색상**: Deep Wine (#722F37) Destructive 색상으로 삭제/로그아웃 버튼 통일
+- **카테고리 필터 칩**: 세계관 규칙 라이브러리에 카테고리별 필터링 기능 추가
+- **그리드 레이아웃**: 인물 목록과 스토리 아크 목록을 반응형 그리드로 개선
+
+### 디자인 시스템 변경
+#### 타이포그래피
+- **Sans-serif**: Inter → **Pretendard** (한글 가독성 향상)
+- **Serif**: Ibarra Real Nova + **Noto Serif KR** (한글 제목 품질 개선)
+- **Label 스타일**: `.notebook-label` 클래스 추가 (Small-caps, Letter-spacing)
+
+#### 컬러 팔레트
+- `--primary`: #2b7cee (Digital Blue) → **#1A1A1A** (Jet Black)
+- `--secondary`: **#8C8C8C** (Warm Grey) 신규 추가
+- `--destructive`: **#722F37** (Deep Wine) 신규 추가
+
+### 파일 변경
+#### 수정된 파일
+- `src/app/globals.css`: 폰트 import, CSS 변수 업데이트
+- `src/app/page.module.css`: Primary 색상 변수 적용
+- `src/app/works/new/page.module.css`: Primary 색상 변수 적용
+- `src/app/works/[id]/characters/page.tsx`: Grid 레이아웃, Paper-card 스타일, FAB 적용
+- `src/app/works/[id]/arcs/page.tsx`: Grid 레이아웃, 모노크롬 태그, FAB 적용
+- `src/app/works/[id]/rules/page.tsx`: 카테고리 필터 칩 추가
+- `src/components/DynamicFields.tsx`: `.notebook-label` 클래스 적용
+- `src/app/works/[id]/characters/character-form.tsx`: Destructive 색상 적용
+- `src/app/works/[id]/rules/rule-form.tsx`: Destructive 색상 적용
+- `src/app/works/[id]/arcs/arc-form.tsx`: Destructive 색상 적용
+- `src/app/works/[id]/arcs/[arcId]/chapter-plotter.tsx`: Destructive 색상 적용
+- `src/components/LogoutButton.tsx`: Destructive 색상 적용
+
+#### 신규 파일
+- `src/app/works/[id]/delete-work-button.tsx`: 작품 삭제 버튼 컴포넌트
+
+### 디자인 철학
+이번 업데이트는 "Professional Writer's Notebook" 컨셉을 완성하기 위한 것으로:
+- 시스템 폰트 대신 프리미엄 한글 웹폰트 사용
+- 디지털 블루 대신 잉크와 종이를 연상시키는 모노크롬 팔레트
+- 쨍한 빨강 대신 차분한 와인 톤으로 경고 표현
+- 일관된 Paper-card 스타일과 FAB 패턴으로 UI 통일
+
+---
+
+## [2026-01-31] 테스트 환경 구축
+
+### 추가된 기능
+- **테스트 프레임워크 설정**: Jest + React Testing Library
+- **테스트 커버리지**: 24개 테스트 작성 및 통과
+
+### 테스트 파일
+#### 신규 파일
+- `jest.config.js`: Jest 설정
+- `jest.setup.ts`: 테스트 환경 초기화
+- `src/components/DynamicFields.test.tsx`: DynamicFields 컴포넌트 테스트 (13개)
+- `src/components/Search.test.tsx`: Search 컴포넌트 테스트 (5개)
+- `src/actions/template-actions.test.ts`: 템플릿 서버 액션 테스트 (6개)
+- `docs/TESTING.md`: 테스트 문서
+
+### 테스트 결과
+```
+Test Suites: 3 passed, 3 total
+Tests:       24 passed, 24 total
+Time:        ~8s
+```
+
+### 설치된 패키지
+- `jest`
+- `@testing-library/react`
+- `@testing-library/jest-dom`
+- `@testing-library/user-event`
+- `jest-environment-jsdom`
+- `@types/jest`
+- `ts-jest`
+- `ts-node`
+
+---
+
 ## [2026-01-31] 속성 템플릿 시스템 추가
 
 ### 추가된 기능
