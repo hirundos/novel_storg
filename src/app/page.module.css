@@ -17,7 +17,7 @@
 }
 
 .createButton {
-  background-color: #0070f3;
+  background-color: var(--primary);
   color: white;
   padding: 10px 20px;
   border-radius: 5px;
@@ -46,7 +46,7 @@
 
 .card:hover {
   box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.1);
-  border-color: #0070f3;
+  border-color: var(--primary);
 }
 
 .card h2 {

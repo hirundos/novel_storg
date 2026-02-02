@@ -54,7 +54,7 @@
 
 .button {
     padding: 12px;
-    background-color: #0070f3;
+    background-color: var(--primary);
     color: #fff;
     border: none;
     border-radius: 4px;
