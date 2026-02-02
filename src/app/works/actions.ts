@@ -35,3 +35,36 @@ export async function createWork(formData: FormData) {
     revalidatePath('/')
     redirect('/')
 }
+
+export async function deleteWork(workId: string) {
+    const supabase = await createClient()
+
+    // Auth check
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Not authenticated')
+
+    // Verify ownership
+    const { data: work } = await supabase
+        .from('works')
+        .select('user_id')
+        .eq('id', workId)
+        .single()
+
+    if (!work || work.user_id !== user.id) {
+        throw new Error('Not authorized to delete this work')
+    }
+
+    // Delete work (Saved foreign keys will cascade delete related data)
+    const { error } = await supabase
+        .from('works')
+        .delete()
+        .eq('id', workId)
+
+    if (error) {
+        console.error('Error deleting work:', error)
+        throw new Error('Failed to delete work')
+    }
+
+    revalidatePath('/')
+    redirect('/')
+}

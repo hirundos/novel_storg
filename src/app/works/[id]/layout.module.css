@@ -1,47 +1,56 @@
 .container {
-    max-width: 1200px;
+    max-width: 1000px;
     margin: 0 auto;
-    padding: 20px;
+    padding: 40px 20px;
 }
 
 .header {
-    margin-bottom: 24px;
-    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 40px;
+    border-bottom: 2px solid var(--border-color);
 }
 
 .titleWrapper {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: 32px;
 }
 
 .title {
-    font-size: 2rem;
+    font-size: 2.4rem;
+    font-family: var(--font-serif);
     font-weight: 700;
+    color: var(--foreground);
 }
 
 .nav {
     display: flex;
-    gap: 24px;
+    gap: 8px;
+    margin-bottom: -2px;
+    /* Pull up to overlap header border */
 }
 
 .link {
-    padding: 8px 12px;
-    font-size: 1rem;
-    color: #666;
-    border-radius: 4px;
-    transition: background-color 0.2s, color 0.2s;
+    padding: 10px 20px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #888;
+    border-radius: 8px 8px 0 0;
+    transition: all 0.2s;
     text-decoration: none;
+    border: 1px solid transparent;
+    border-bottom: none;
 }
 
 .link:hover {
-    color: #000;
-    background-color: #EBEBEB;
+    color: var(--primary);
+    background-color: rgba(43, 124, 238, 0.05);
 }
 
 .activeLink {
-    color: #000;
-    font-weight: 600;
-    background-color: #E0E0E0;
+    color: var(--primary);
+    background-color: var(--background);
+    border-color: var(--border-color);
+    font-weight: 700;
+    font-family: var(--font-serif);
 }

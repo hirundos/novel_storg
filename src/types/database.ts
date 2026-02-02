@@ -243,6 +243,8 @@ export interface Database {
                     arc_id: string | null
                     chapter_number: number
                     summary: string | null
+                    title: string | null
+                    plot_note: string | null
                     draft_content: string | null
                     final_content: string | null
                     status: string
@@ -254,6 +256,8 @@ export interface Database {
                     arc_id?: string | null
                     chapter_number: number
                     summary?: string | null
+                    title?: string | null
+                    plot_note?: string | null
                     draft_content?: string | null
                     final_content?: string | null
                     status?: string
@@ -265,6 +269,8 @@ export interface Database {
                     arc_id?: string | null
                     chapter_number?: number
                     summary?: string | null
+                    title?: string | null
+                    plot_note?: string | null
                     draft_content?: string | null
                     final_content?: string | null
                     status?: string

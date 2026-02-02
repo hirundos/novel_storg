@@ -22,7 +22,7 @@ export async function getTemplates(workId: string, category: string) {
 
     if (error) {
         console.error('Error fetching templates:', error)
-        return []
+        throw new Error(error.message)
     }
     return data as AttributeTemplate[]
 }
