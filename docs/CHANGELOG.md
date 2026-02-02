@@ -45,6 +45,28 @@
 - 쨍한 빨강 대신 차분한 와인 톤으로 경고 표현
 - 일관된 Paper-card 스타일과 FAB 패턴으로 UI 통일
 
+### 인터랙션 디자인 시스템
+#### CSS 유틸리티 클래스
+- `.btn`, `.btn-primary`, `.btn-secondary`, `.btn-destructive`: 버튼 스타일링
+- `.fab`: 플로팅 액션 버튼 (hover 시 lift + scale 효과)
+- `.empty-state`, `.empty-state-icon`, `.empty-state-title`, `.empty-state-description`: 빈 상태 UI
+- `.skeleton`: 로딩 플레이스홀더 애니메이션
+- `.tab-nav`, `.tab-item`, `.tab-item.active`: 탭 네비게이션
+
+#### 인터랙션 효과
+- `.paper-card:hover`: translateY(-4px) + 그림자 확장
+- 버튼 hover 상태: lift 효과 + 그림자 추가
+
+#### 신규 컴포넌트
+- `src/components/Skeleton.tsx`: 재사용 가능한 Skeleton 로딩 컴포넌트
+  - `Skeleton`: 기본 플레이스홀더
+  - `SkeletonCard`: 카드형 로딩
+  - `SkeletonList`: 리스트형 로딩
+  - `SkeletonText`: 텍스트형 로딩
+
+#### 테스트 추가
+- `src/components/Skeleton.test.tsx`: 10개 테스트 케이스 (모두 통과)
+
 ---
 
 ## [2026-01-31] 테스트 환경 구축
