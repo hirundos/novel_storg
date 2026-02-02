@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase-server';
 import Search from '@/components/Search';
 import Link from 'next/link';
-import { Plus } from 'lucide-react';
+import { Plus, BookOpen } from 'lucide-react';
 
 export default async function ArcsPage({
     params,
@@ -19,7 +19,7 @@ export default async function ArcsPage({
         .select('*')
         .eq('work_id', id)
         .order('sort_order', { ascending: true })
-        .order('start_chapter', { ascending: true }); // Order by custom order then timeline
+        .order('start_chapter', { ascending: true });
 
     if (query) {
         dbQuery = dbQuery.or(`title.ilike.%${query}%,summary.ilike.%${query}%`);
@@ -28,40 +28,25 @@ export default async function ArcsPage({
     const { data: arcs } = await dbQuery;
 
     return (
-        <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                <h2>스토리 아크</h2>
-                <Link
-                    href={`/works/${id}/arcs/new`}
-                    style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '8px',
-                        background: '#0070f3',
-                        color: 'white',
-                        padding: '8px 16px',
-                        borderRadius: '4px'
-                    }}
-                >
-                    <Plus size={16} /> 아크 추가
-                </Link>
+        <div style={{ maxWidth: '800px', margin: '0 auto', position: 'relative', minHeight: '80vh' }}>
+            <div style={{ marginBottom: '32px' }}>
+                <h2 style={{ fontSize: '2rem', marginBottom: '8px' }}>스토리 아크</h2>
+                <p style={{ color: '#888', fontStyle: 'italic' }}>이야기의 큰 흐름과 에피소드를 구조화하세요.</p>
             </div>
 
-            <Search placeholder="아크 검색..." />
+            <div style={{ marginBottom: '40px' }}>
+                <Search placeholder="아크 제목이나 내용 검색..." />
+            </div>
 
-            <div style={{ display: 'grid', gap: '16px' }}>
-
+            <div style={{ display: 'grid', gap: '20px' }}>
                 {(() => {
                     let currentChapter = 1;
                     return arcs?.map((arc) => {
                         const start = arc.start_chapter || currentChapter;
                         const length = arc.estimated_length || 0;
                         const end = length > 0 ? start + length - 1 : (arc.end_chapter || start);
-
-                        // Valid range if length > 0 or explicit end provided
                         const hasRange = length > 0 || (arc.end_chapter && arc.end_chapter >= start);
 
-                        // Update currentChapter for next arc (sequential)
                         if (hasRange) {
                             currentChapter = end + 1;
                         }
@@ -70,45 +55,59 @@ export default async function ArcsPage({
                             <Link
                                 key={arc.id}
                                 href={`/works/${id}/arcs/${arc.id}`}
-                                style={{
-                                    display: 'block',
-                                    padding: '16px',
-                                    border: '1px solid var(--border-color)',
-                                    borderRadius: '8px',
-                                    background: '#ffffff',
-                                    textDecoration: 'none'
-                                }}
+                                className="paper-card"
+                                style={{ display: 'block', textDecoration: 'none', cursor: 'pointer' }}
                             >
-                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                                    <span style={{ fontWeight: 'bold', fontSize: '1.2rem', color: '#171717' }}>{arc.title}</span>
-                                    <div style={{ display: 'flex', gap: '8px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
+                                    <span style={{ fontWeight: 700, fontSize: '1.2rem', color: '#333', fontFamily: 'var(--font-serif)' }}>{arc.title}</span>
+                                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                                         {arc.estimated_length && (
                                             <span style={{
-                                                background: '#EEF2FF', color: '#4F46E5', padding: '2px 8px', borderRadius: '4px', fontSize: '0.8rem', height: 'fit-content'
+                                                background: '#f0f0f0',
+                                                color: '#555',
+                                                padding: '4px 10px',
+                                                borderRadius: '20px',
+                                                fontSize: '0.75rem',
+                                                fontWeight: 600,
+                                                border: '1px solid #ddd'
                                             }}>
-                                                {arc.estimated_length}화 분량
+                                                {arc.estimated_length}화
                                             </span>
                                         )}
                                         <span style={{
-                                            background: '#F0F0F0', color: '#666', padding: '2px 8px', borderRadius: '4px', fontSize: '0.8rem', height: 'fit-content'
+                                            background: '#fdf3d7',
+                                            color: '#b08d3e',
+                                            padding: '4px 10px',
+                                            borderRadius: '20px',
+                                            fontSize: '0.75rem',
+                                            fontWeight: 600,
+                                            border: '1px solid #e0d8c3'
                                         }}>
-                                            {hasRange ? `${start} ~ ${end}화 (예상)` : '범위 미정'}
+                                            {hasRange ? `${start} ~ ${end}화` : '미정'}
                                         </span>
                                     </div>
                                 </div>
                                 {arc.summary && (
-                                    <p style={{ color: '#555', fontSize: '0.95rem', lineHeight: '1.5' }}>{arc.summary}</p>
+                                    <p style={{ color: '#666', fontSize: '0.95rem', lineHeight: '1.6', fontFamily: 'var(--font-sans)' }}>{arc.summary}</p>
                                 )}
                             </Link>
                         );
                     });
                 })()}
+
                 {arcs?.length === 0 && (
-                    <div style={{ color: '#666', textAlign: 'center', padding: '40px' }}>
-                        등록된 스토리 아크가 없습니다. 이야기의 큰 흐름을 추가해보세요.
+                    <div className="empty-state">
+                        <BookOpen size={64} className="empty-state-icon" />
+                        <p className="empty-state-title">등록된 스토리 아크가 없습니다.</p>
+                        <p className="empty-state-description">이야기의 큰 흐름을 추가해보세요.</p>
                     </div>
                 )}
             </div>
+
+            {/* Floating Action Button */}
+            <Link href={`/works/${id}/arcs/new`} className="fab">
+                <Plus size={24} /> <span>아크 추가</span>
+            </Link>
         </div>
     );
 }

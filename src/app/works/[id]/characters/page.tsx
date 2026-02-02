@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase-server';
 import Search from '@/components/Search';
 import Link from 'next/link';
-import { Plus, User } from 'lucide-react';
+import { Plus, User, Users } from 'lucide-react';
 
 export default async function CharactersPage({
     params,
@@ -108,39 +108,17 @@ export default async function CharactersPage({
             </div>
 
             {characters?.length === 0 && (
-                <div style={{
-                    color: '#adb5bd',
-                    textAlign: 'center',
-                    padding: '60px 20px',
-                    background: 'rgba(255,255,255,0.5)',
-                    borderRadius: '12px',
-                    border: '1px dashed var(--border-color)'
-                }}>
-                    <p style={{ fontSize: '1.1rem' }}>아직 등록된 인물이 없습니다.</p>
-                    <p style={{ fontSize: '0.9rem' }}>새로운 등장인물을 추가해보세요.</p>
+                <div className="empty-state">
+                    <Users size={64} className="empty-state-icon" />
+                    <p className="empty-state-title">아직 등록된 인물이 없습니다.</p>
+                    <p className="empty-state-description">새로운 등장인물을 추가해보세요.</p>
                 </div>
             )}
 
             {/* Floating Action Button */}
             <Link
                 href={`/works/${id}/characters/new`}
-                style={{
-                    position: 'fixed',
-                    bottom: '40px',
-                    right: '40px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '8px',
-                    background: 'var(--primary)',
-                    color: 'white',
-                    padding: '16px 24px',
-                    borderRadius: '40px',
-                    fontWeight: 700,
-                    boxShadow: '0 8px 24px rgba(43, 124, 238, 0.4)',
-                    transition: 'transform 0.2s',
-                    zIndex: 100
-                }}
+                className="fab"
             >
                 <Plus size={24} /> <span>인물 추가</span>
             </Link>
