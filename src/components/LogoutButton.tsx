@@ -18,7 +18,7 @@ export default function LogoutButton() {
             onClick={handleLogout}
             style={{
                 padding: '8px 16px',
-                background: '#f44336',
+                background: 'var(--destructive)',
                 color: 'white',
                 border: 'none',
                 borderRadius: '4px',

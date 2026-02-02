@@ -3,6 +3,7 @@
 import { useFormStatus } from 'react-dom';
 import { upsertArc, deleteArc } from './actions';
 import { Trash } from 'lucide-react';
+import ChapterPlotter from './[arcId]/chapter-plotter';
 
 function SubmitButton() {
     const { pending } = useFormStatus();
@@ -37,7 +38,7 @@ export default function ArcForm({ workId, arc }: { workId: string, arc?: any }) 
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
                 <h1>{arc ? '아크 수정' : '새 아크 추가'}</h1>
                 {arc && (
-                    <button onClick={handleDelete} style={{ color: 'red', background: 'none', border: 'none', cursor: 'pointer' }}>
+                    <button onClick={handleDelete} style={{ color: 'var(--destructive)', background: 'none', border: 'none', cursor: 'pointer', transition: 'color 0.2s' }}>
                         <Trash size={20} />
                     </button>
                 )}
@@ -95,6 +96,23 @@ export default function ArcForm({ workId, arc }: { workId: string, arc?: any }) 
                     <SubmitButton />
                 </div>
             </form>
+
+            <div style={{ marginTop: '40px', paddingTop: '40px', borderTop: '2px dashed var(--border-color)' }}>
+                {arc ? (
+                    <ChapterPlotter workId={workId} arcId={arc.id} />
+                ) : (
+                    <div style={{
+                        padding: '30px',
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: '8px',
+                        textAlign: 'center',
+                        color: '#666'
+                    }}>
+                        <h3 style={{ margin: '0 0 10px 0', fontSize: '1.2rem' }}>에피소드 플로터</h3>
+                        <p>아크를 먼저 저장하면 회차별 플롯을 작성할 수 있습니다.</p>
+                    </div>
+                )}
+            </div>
         </div>
     );
 }
