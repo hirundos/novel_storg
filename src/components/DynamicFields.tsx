@@ -49,8 +49,11 @@ export default function DynamicFields({ label, initialData, onChange, workId, ca
         try {
             const data = await getTemplates(workId!, category!);
             setTemplates(data);
-        } catch (e) {
+        } catch (e: any) {
             console.error(e);
+            if (e.message && e.message.includes('Could not find the table')) {
+                alert('템플릿 테이블이 생성되지 않았습니다. 관리자에게 문의하거나 마이그레이션을 실행해주세요.\n(docs/sql/add_attribute_templates.sql)');
+            }
         } finally {
             setLoadingTemplates(false);
         }
@@ -128,107 +131,164 @@ export default function DynamicFields({ label, initialData, onChange, workId, ca
     };
 
     return (
-        <div style={{ marginBottom: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <label style={{ display: 'block', fontWeight: 500 }}>{label}</label>
+        <div style={{ marginBottom: '24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                <label className="notebook-label" style={{ marginBottom: 0 }}>{label}</label>
                 {(workId && category) && (
                     <button
                         type="button"
                         onClick={() => setShowTemplates(!showTemplates)}
-                        style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.8rem', padding: '4px 8px', borderRadius: '4px', border: '1px solid #ddd', background: showTemplates ? '#eee' : 'white', cursor: 'pointer' }}
+                        style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            fontSize: '0.85rem',
+                            padding: '6px 12px',
+                            borderRadius: '20px',
+                            border: `1px solid ${showTemplates ? 'var(--primary)' : 'var(--border-color)'}`,
+                            background: showTemplates ? 'var(--primary)' : 'white',
+                            cursor: 'pointer',
+                            fontWeight: 600,
+                            color: showTemplates ? 'white' : '#555',
+                            transition: 'all 0.2s',
+                            boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+                        }}
                     >
-                        <LayoutTemplate size={14} />
-                        템플릿 {showTemplates ? '닫기' : '열기'}
+                        <LayoutTemplate size={16} />
+                        {showTemplates ? '템플릿 닫기' : '템플릿 관리'}
                     </button>
                 )}
             </div>
 
             {/* Template Manager UI */}
             {showTemplates && (
-                <div style={{ marginBottom: '12px', padding: '12px', background: '#f9f9f9', borderRadius: '6px', border: '1px solid #eee' }}>
-                    <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
-                        <input
-                            placeholder="새 템플릿 이름 (예: 판타지 주인공)"
-                            value={newTemplateName}
-                            onChange={(e) => setNewTemplateName(e.target.value)}
-                            style={{ flex: 1, padding: '6px', border: '1px solid #ddd', borderRadius: '4px', fontSize: '0.9rem' }}
-                        />
-                        <button
-                            type="button"
-                            onClick={handleSaveTemp}
-                            disabled={saving || !newTemplateName}
-                            style={{ display: 'flex', alignItems: 'center', gap: '4px', background: '#333', color: 'white', border: 'none', padding: '0 12px', borderRadius: '4px', cursor: 'pointer', fontSize: '0.85rem' }}
-                        >
-                            {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} 저장
-                        </button>
+                <div className="paper-card" style={{ marginBottom: '20px', background: '#fffcf5' }}>
+
+                    {/* Save Section */}
+                    <div style={{ marginBottom: '20px', borderBottom: '1px solid var(--border-color)', paddingBottom: '20px' }}>
+                        <h4 className="notebook-label" style={{ color: '#666' }}>새 템플릿으로 저장</h4>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                            <input
+                                placeholder="템플릿 이름 입력 (예: 판타지 주인공 기본)"
+                                value={newTemplateName}
+                                onChange={(e) => setNewTemplateName(e.target.value)}
+                                className="notebook-input"
+                                style={{ flex: 1, padding: '8px 4px' }}
+                            />
+                            <button
+                                type="button"
+                                onClick={handleSaveTemp}
+                                disabled={saving || !newTemplateName}
+                                style={{
+                                    display: 'flex', alignItems: 'center', gap: '6px',
+                                    background: 'var(--primary)', color: 'white', border: 'none',
+                                    padding: '0 16px', borderRadius: '8px', cursor: 'pointer',
+                                    fontSize: '0.9rem', fontWeight: 600,
+                                    opacity: (saving || !newTemplateName) ? 0.6 : 1,
+                                    transition: 'opacity 0.2s'
+                                }}
+                            >
+                                {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} 저장
+                            </button>
+                        </div>
                     </div>
 
-                    <div style={{ maxHeight: '200px', overflowY: 'auto' }}>
-                        {loadingTemplates ? (
-                            <div style={{ padding: '10px', textAlign: 'center', color: '#888' }}><Loader2 className="animate-spin inline" size={16} /> 불러오는 중...</div>
-                        ) : templates.length === 0 ? (
-                            <div style={{ padding: '10px', textAlign: 'center', color: '#888', fontSize: '0.9rem' }}>저장된 템플릿이 없습니다.</div>
-                        ) : (
-                            <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                                {templates.map(t => (
-                                    <li key={t.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px solid #eee' }}>
-                                        <span style={{ fontSize: '0.9rem', fontWeight: 500 }}>{t.name}</span>
-                                        <div style={{ display: 'flex', gap: '4px' }}>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleLoadTemp(t)}
-                                                style={{ fontSize: '0.8rem', padding: '2px 6px', background: '#0070f3', color: 'white', border: 'none', borderRadius: '3px', cursor: 'pointer' }}
-                                            >
-                                                불러오기
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleDeleteTemp(t.id)}
-                                                style={{ color: '#888', background: 'none', border: 'none', cursor: 'pointer' }}
-                                            >
-                                                <Trash2 size={14} />
-                                            </button>
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
+                    {/* Load Section */}
+                    <div>
+                        <h4 className="notebook-label" style={{ color: '#666' }}>저장된 템플릿 목록</h4>
+                        <div style={{ maxHeight: '250px', overflowY: 'auto', border: '1px solid var(--border-color)', borderRadius: '8px', background: 'white' }}>
+                            {loadingTemplates ? (
+                                <div style={{ padding: '30px', textAlign: 'center', color: '#adb5bd' }}><Loader2 className="animate-spin inline" size={24} /> 불러오는 중...</div>
+                            ) : templates.length === 0 ? (
+                                <div style={{ padding: '30px', textAlign: 'center', color: '#adb5bd', fontSize: '0.95rem' }}>저장된 템플릿이 없습니다.</div>
+                            ) : (
+                                <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                                    {templates.map(t => (
+                                        <li key={t.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid #f8f5ed' }}>
+                                            <span style={{ fontSize: '0.95rem', fontWeight: 600, color: '#333' }}>{t.name}</span>
+                                            <div style={{ display: 'flex', gap: '8px' }}>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleLoadTemp(t)}
+                                                    style={{
+                                                        fontSize: '0.85rem', padding: '6px 12px',
+                                                        background: 'white', color: 'var(--primary)',
+                                                        border: '1px solid var(--primary)', borderRadius: '6px',
+                                                        cursor: 'pointer', fontWeight: 600,
+                                                        transition: 'all 0.2s'
+                                                    }}
+                                                >
+                                                    불러오기
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDeleteTemp(t.id)}
+                                                    style={{
+                                                        color: '#fa5252', background: 'white',
+                                                        border: '1px solid #ffc9c9', borderRadius: '6px',
+                                                        padding: '6px', cursor: 'pointer',
+                                                        transition: 'all 0.2s'
+                                                    }}
+                                                    title="템플릿 삭제"
+                                                >
+                                                    <Trash2 size={16} />
+                                                </button>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
                     </div>
                 </div>
             )}
 
-            {fields.map((item, index) => (
-                <div key={index} style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
-                    <input
-                        placeholder="항목 (예: 나이, 별명)"
-                        value={item.key}
-                        onChange={(e) => handleChange(index, 'key', e.target.value)}
-                        style={{ flex: 1, padding: '8px', border: '1px solid #ddd', borderRadius: '4px' }}
-                    />
-                    <input
-                        placeholder="내용"
-                        value={item.value}
-                        onChange={(e) => handleChange(index, 'value', e.target.value)}
-                        style={{ flex: 2, padding: '8px', border: '1px solid #ddd', borderRadius: '4px' }}
-                    />
-                    <button
-                        type="button"
-                        onClick={() => handleRemove(index)}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#666' }}
-                    >
-                        <X size={16} />
-                    </button>
-                </div>
-            ))}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {fields.map((item, index) => (
+                    <div key={index} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                        <div style={{ flex: 1 }}>
+                            <input
+                                placeholder="항목 (예: 나이, 별명)"
+                                value={item.key}
+                                onChange={(e) => handleChange(index, 'key', e.target.value)}
+                                className="notebook-input"
+                                style={{ fontSize: '0.95rem', fontWeight: 500 }}
+                            />
+                        </div>
+                        <div style={{ flex: 2 }}>
+                            <input
+                                placeholder="내용"
+                                value={item.value}
+                                onChange={(e) => handleChange(index, 'value', e.target.value)}
+                                className="notebook-input"
+                                style={{ fontSize: '0.95rem' }}
+                            />
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => handleRemove(index)}
+                            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#adb5bd', padding: '8px 4px', marginTop: '4px', transition: 'color 0.2s' }}
+                            onMouseOver={(e) => e.currentTarget.style.color = '#fa5252'}
+                            onMouseOut={(e) => e.currentTarget.style.color = '#adb5bd'}
+                        >
+                            <X size={18} />
+                        </button>
+                    </div>
+                ))}
+            </div>
+
             <button
                 type="button"
                 onClick={handleAdd}
                 style={{
-                    display: 'flex', alignItems: 'center', gap: '4px',
-                    color: '#0070f3', background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.9rem'
+                    display: 'flex', alignItems: 'center', gap: '6px',
+                    color: 'var(--primary)', background: 'white', border: '1px dashed var(--primary)',
+                    cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600,
+                    padding: '10px 16px', borderRadius: '8px', marginTop: '16px',
+                    width: '100%', justifyContent: 'center', transition: 'all 0.2s'
                 }}
             >
-                <Plus size={16} /> 항목 추가
+                <Plus size={18} /> 항목 추가
             </button>
         </div>
     );
