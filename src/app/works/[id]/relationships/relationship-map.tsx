@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState, useMemo } from 'react';
+import { useCallback, useState, useMemo, useEffect } from 'react';
 import {
     ReactFlow,
     Node,
@@ -9,7 +9,6 @@ import {
     Background,
     useNodesState,
     useEdgesState,
-    addEdge,
     Connection,
     MarkerType,
     BackgroundVariant,
@@ -34,14 +33,6 @@ interface RelationshipMapProps {
 
 // 관계 유형별 색상 정의
 // UX Design: 감정/관계의 의미론(Semantics)을 반영한 색상 체계
-// - 적대/위험: 빨강 (#DC2626) - 경고, 위험을 나타내는 보편적 색상
-// - 가족/혈연: 보라 (#7C3AED) - 깊은 유대감, 혈연의 신비로움
-// - 친구/신뢰: 파랑 (#2563EB) - 신뢰, 안정, 우정
-// - 연인/사랑: 핑크 (#EC4899) - 로맨스, 애정
-// - 동료/협력: 초록 (#16A34A) - 성장, 협력, 긍정적 관계
-// - 스승/멘토: 골드 (#D97706) - 지혜, 권위, 따뜻한 인도
-// - 제자/학습: 청록 (#0891B2) - 성장, 배움, 가능성
-// - 라이벌/경쟁: 주황 (#EA580C) - 열정, 경쟁, 에너지
 const relationTypeColors: Record<string, string> = {
     '적대': '#DC2626',     // 빨강 - 위험, 적대
     '가족': '#7C3AED',     // 보라 - 혈연, 깊은 유대
@@ -59,12 +50,33 @@ function getRelationColor(relationType: string | null): string {
     return relationTypeColors[relationType] || relationTypeColors.default;
 }
 
+// 양방향 관계 감지
+function findBidirectionalRelationships(relationships: RelationshipWithNames[]): Set<string> {
+    const bidirectionalIds = new Set<string>();
+
+    for (const rel of relationships) {
+        // 반대 방향의 관계가 있는지 확인
+        const reverse = relationships.find(
+            r => r.from_character === rel.to_character && r.to_character === rel.from_character
+        );
+        if (reverse) {
+            bidirectionalIds.add(rel.id);
+            bidirectionalIds.add(reverse.id);
+        }
+    }
+
+    return bidirectionalIds;
+}
+
 export default function RelationshipMap({ workId, characters, relationships }: RelationshipMapProps) {
     const [showForm, setShowForm] = useState(false);
     const [selectedRelationship, setSelectedRelationship] = useState<RelationshipWithNames | null>(null);
 
+    // 양방향 관계 감지
+    const bidirectionalIds = useMemo(() => findBidirectionalRelationships(relationships), [relationships]);
+
     // 노드 생성: 캐릭터를 원형 배치
-    const initialNodes: Node[] = useMemo(() => {
+    const createNodes = useCallback((): Node[] => {
         const centerX = 400;
         const centerY = 300;
         const radius = Math.min(250, 80 * characters.length);
@@ -100,29 +112,63 @@ export default function RelationshipMap({ workId, characters, relationships }: R
     }, [characters]);
 
     // 엣지 생성: 관계를 선으로 표현
-    const initialEdges: Edge[] = useMemo(() => {
-        return relationships.map((rel) => ({
-            id: rel.id,
-            source: rel.from_character,
-            target: rel.to_character,
-            label: rel.relation_type || '',
-            labelStyle: { fontSize: 12, fontWeight: 600, fill: '#333' },
-            labelBgStyle: { fill: '#fff', fillOpacity: 0.9 },
-            labelBgPadding: [4, 8] as [number, number],
-            style: {
-                stroke: getRelationColor(rel.relation_type),
-                strokeWidth: 2,
-            },
-            markerEnd: {
-                type: MarkerType.ArrowClosed,
-                color: getRelationColor(rel.relation_type),
-            },
-            data: { ...rel } as Record<string, unknown>,
-        }));
-    }, [relationships]);
+    const createEdges = useCallback((): Edge[] => {
+        // 양방향 관계인 경우 하나만 표시하기 위해 처리된 쌍 추적
+        const processedPairs = new Set<string>();
 
-    const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-    const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+        return relationships.map((rel) => {
+            const isBidirectional = bidirectionalIds.has(rel.id);
+            const pairKey = [rel.from_character, rel.to_character].sort().join('-');
+
+            // 양방향인 경우, 이미 처리된 쌍이면 라벨만 다르게 표시
+            const alreadyProcessed = processedPairs.has(pairKey);
+            if (isBidirectional) {
+                processedPairs.add(pairKey);
+            }
+
+            return {
+                id: rel.id,
+                source: rel.from_character,
+                target: rel.to_character,
+                label: isBidirectional && !alreadyProcessed
+                    ? `↔ ${rel.relation_type || '관계'}`
+                    : (rel.relation_type || ''),
+                labelStyle: {
+                    fontSize: 12,
+                    fontWeight: 600,
+                    fill: '#333',
+                },
+                labelBgStyle: { fill: '#fff', fillOpacity: 0.9 },
+                labelBgPadding: [4, 8] as [number, number],
+                style: {
+                    stroke: getRelationColor(rel.relation_type),
+                    strokeWidth: isBidirectional ? 3 : 2,
+                },
+                // 양방향이면 양쪽 화살표, 단방향이면 끝에만 화살표
+                markerStart: isBidirectional ? {
+                    type: MarkerType.ArrowClosed,
+                    color: getRelationColor(rel.relation_type),
+                } : undefined,
+                markerEnd: {
+                    type: MarkerType.ArrowClosed,
+                    color: getRelationColor(rel.relation_type),
+                },
+                data: { ...rel } as Record<string, unknown>,
+            };
+        });
+    }, [relationships, bidirectionalIds]);
+
+    const [nodes, setNodes, onNodesChange] = useNodesState(createNodes());
+    const [edges, setEdges, onEdgesChange] = useEdgesState(createEdges());
+
+    // props 변경 시 그래프 업데이트
+    useEffect(() => {
+        setNodes(createNodes());
+    }, [characters, createNodes, setNodes]);
+
+    useEffect(() => {
+        setEdges(createEdges());
+    }, [relationships, createEdges, setEdges]);
 
     const onConnect = useCallback(
         (params: Connection) => {
@@ -179,6 +225,9 @@ export default function RelationshipMap({ workId, characters, relationships }: R
                             {type}
                         </span>
                     ))}
+                <span className={styles.legendItem} style={{ marginLeft: '16px' }}>
+                    <span style={{ fontWeight: 600, color: '#666' }}>↔ 양방향</span>
+                </span>
             </div>
 
             {/* React Flow 그래프 */}
@@ -215,7 +264,7 @@ export default function RelationshipMap({ workId, characters, relationships }: R
                                         className={styles.relationType}
                                         style={{ color: getRelationColor(rel.relation_type) }}
                                     >
-                                        → {rel.relation_type || '관계'} →
+                                        {bidirectionalIds.has(rel.id) ? '↔' : '→'} {rel.relation_type || '관계'} {bidirectionalIds.has(rel.id) ? '↔' : '→'}
                                     </span>
                                     <span className={styles.characterName}>{rel.to_name}</span>
                                 </div>
