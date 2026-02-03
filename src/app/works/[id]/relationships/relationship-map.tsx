@@ -17,7 +17,7 @@ import '@xyflow/react/dist/style.css';
 import { RelationshipWithNames, deleteRelationship } from '@/actions/relationship-actions';
 import RelationshipForm from './relationship-form';
 import styles from './relationship-map.module.css';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Edit2, X } from 'lucide-react';
 
 interface Character {
     id: string;
@@ -32,17 +32,16 @@ interface RelationshipMapProps {
 }
 
 // 관계 유형별 색상 정의
-// UX Design: 감정/관계의 의미론(Semantics)을 반영한 색상 체계
 const relationTypeColors: Record<string, string> = {
-    '적대': '#DC2626',     // 빨강 - 위험, 적대
-    '가족': '#7C3AED',     // 보라 - 혈연, 깊은 유대
-    '친구': '#2563EB',     // 파랑 - 신뢰, 우정
-    '연인': '#EC4899',     // 핑크 - 사랑, 로맨스
-    '동료': '#16A34A',     // 초록 - 협력, 성장
-    '스승': '#D97706',     // 골드 - 지혜, 멘토링
-    '제자': '#0891B2',     // 청록 - 배움, 성장
-    '라이벌': '#EA580C',   // 주황 - 경쟁, 열정
-    default: '#6B7280',    // 회색 - 기본/기타
+    '적대': '#DC2626',
+    '가족': '#7C3AED',
+    '친구': '#2563EB',
+    '연인': '#EC4899',
+    '동료': '#16A34A',
+    '스승': '#D97706',
+    '제자': '#0891B2',
+    '라이벌': '#EA580C',
+    default: '#6B7280',
 };
 
 function getRelationColor(relationType: string | null): string {
@@ -50,32 +49,81 @@ function getRelationColor(relationType: string | null): string {
     return relationTypeColors[relationType] || relationTypeColors.default;
 }
 
-// 양방향 관계 감지
-function findBidirectionalRelationships(relationships: RelationshipWithNames[]): Set<string> {
-    const bidirectionalIds = new Set<string>();
+// 양방향 관계 쌍 찾기 및 병합
+interface MergedRelationship {
+    id: string;
+    from_character: string;
+    to_character: string;
+    from_name: string;
+    to_name: string;
+    relation_type: string | null;
+    isBidirectional: boolean;
+    reverseId?: string; // 반대 방향 관계 ID (삭제 시 필요)
+}
+
+function mergeRelationships(relationships: RelationshipWithNames[]): MergedRelationship[] {
+    const merged: MergedRelationship[] = [];
+    const processedIds = new Set<string>();
 
     for (const rel of relationships) {
-        // 반대 방향의 관계가 있는지 확인
+        if (processedIds.has(rel.id)) continue;
+
+        // 반대 방향 관계 찾기
         const reverse = relationships.find(
-            r => r.from_character === rel.to_character && r.to_character === rel.from_character
+            r => r.from_character === rel.to_character &&
+                r.to_character === rel.from_character &&
+                !processedIds.has(r.id)
         );
+
         if (reverse) {
-            bidirectionalIds.add(rel.id);
-            bidirectionalIds.add(reverse.id);
+            // 양방향 관계: 하나만 표시
+            merged.push({
+                id: rel.id,
+                from_character: rel.from_character,
+                to_character: rel.to_character,
+                from_name: rel.from_name,
+                to_name: rel.to_name,
+                relation_type: rel.relation_type,
+                isBidirectional: true,
+                reverseId: reverse.id,
+            });
+            processedIds.add(rel.id);
+            processedIds.add(reverse.id);
+        } else {
+            // 단방향 관계
+            merged.push({
+                id: rel.id,
+                from_character: rel.from_character,
+                to_character: rel.to_character,
+                from_name: rel.from_name,
+                to_name: rel.to_name,
+                relation_type: rel.relation_type,
+                isBidirectional: false,
+            });
+            processedIds.add(rel.id);
         }
     }
 
-    return bidirectionalIds;
+    return merged;
 }
 
 export default function RelationshipMap({ workId, characters, relationships }: RelationshipMapProps) {
     const [showForm, setShowForm] = useState(false);
     const [selectedRelationship, setSelectedRelationship] = useState<RelationshipWithNames | null>(null);
 
-    // 양방향 관계 감지
-    const bidirectionalIds = useMemo(() => findBidirectionalRelationships(relationships), [relationships]);
+    // 엣지 클릭 시 컨텍스트 메뉴
+    const [contextMenu, setContextMenu] = useState<{
+        x: number;
+        y: number;
+        edgeId: string;
+        reverseId?: string;
+        relationship: RelationshipWithNames;
+    } | null>(null);
 
-    // 노드 생성: 캐릭터를 원형 배치
+    // 양방향 관계 병합
+    const mergedRelationships = useMemo(() => mergeRelationships(relationships), [relationships]);
+
+    // 노드 생성
     const createNodes = useCallback((): Node[] => {
         const centerX = 400;
         const centerY = 300;
@@ -111,52 +159,43 @@ export default function RelationshipMap({ workId, characters, relationships }: R
         });
     }, [characters]);
 
-    // 엣지 생성: 관계를 선으로 표현
+    // 엣지 생성 (양방향 관계는 하나로 표시)
     const createEdges = useCallback((): Edge[] => {
-        // 양방향 관계인 경우 하나만 표시하기 위해 처리된 쌍 추적
-        const processedPairs = new Set<string>();
-
-        return relationships.map((rel) => {
-            const isBidirectional = bidirectionalIds.has(rel.id);
-            const pairKey = [rel.from_character, rel.to_character].sort().join('-');
-
-            // 양방향인 경우, 이미 처리된 쌍이면 라벨만 다르게 표시
-            const alreadyProcessed = processedPairs.has(pairKey);
-            if (isBidirectional) {
-                processedPairs.add(pairKey);
-            }
-
-            return {
-                id: rel.id,
-                source: rel.from_character,
-                target: rel.to_character,
-                label: isBidirectional && !alreadyProcessed
-                    ? `↔ ${rel.relation_type || '관계'}`
-                    : (rel.relation_type || ''),
-                labelStyle: {
-                    fontSize: 12,
-                    fontWeight: 600,
-                    fill: '#333',
-                },
-                labelBgStyle: { fill: '#fff', fillOpacity: 0.9 },
-                labelBgPadding: [4, 8] as [number, number],
-                style: {
-                    stroke: getRelationColor(rel.relation_type),
-                    strokeWidth: isBidirectional ? 3 : 2,
-                },
-                // 양방향이면 양쪽 화살표, 단방향이면 끝에만 화살표
-                markerStart: isBidirectional ? {
-                    type: MarkerType.ArrowClosed,
-                    color: getRelationColor(rel.relation_type),
-                } : undefined,
-                markerEnd: {
-                    type: MarkerType.ArrowClosed,
-                    color: getRelationColor(rel.relation_type),
-                },
-                data: { ...rel } as Record<string, unknown>,
-            };
-        });
-    }, [relationships, bidirectionalIds]);
+        return mergedRelationships.map((rel) => ({
+            id: rel.id,
+            source: rel.from_character,
+            target: rel.to_character,
+            label: rel.isBidirectional
+                ? `↔ ${rel.relation_type || '관계'}`
+                : (rel.relation_type || ''),
+            labelStyle: {
+                fontSize: 12,
+                fontWeight: 600,
+                fill: '#333',
+            },
+            labelBgStyle: { fill: '#fff', fillOpacity: 0.9 },
+            labelBgPadding: [4, 8] as [number, number],
+            style: {
+                stroke: getRelationColor(rel.relation_type),
+                strokeWidth: rel.isBidirectional ? 3 : 2,
+                cursor: 'pointer',
+            },
+            // 양방향이면 양쪽 화살표
+            markerStart: rel.isBidirectional ? {
+                type: MarkerType.ArrowClosed,
+                color: getRelationColor(rel.relation_type),
+            } : undefined,
+            markerEnd: {
+                type: MarkerType.ArrowClosed,
+                color: getRelationColor(rel.relation_type),
+            },
+            data: {
+                ...rel,
+                // 원본 관계 데이터 찾기
+                originalRelationship: relationships.find(r => r.id === rel.id)
+            } as Record<string, unknown>,
+        }));
+    }, [mergedRelationships, relationships]);
 
     const [nodes, setNodes, onNodesChange] = useNodesState(createNodes());
     const [edges, setEdges, onEdgesChange] = useEdgesState(createEdges());
@@ -172,7 +211,6 @@ export default function RelationshipMap({ workId, characters, relationships }: R
 
     const onConnect = useCallback(
         (params: Connection) => {
-            // 새 연결이 생성되면 폼을 열어 관계 정보 입력
             if (params.source && params.target && params.source !== params.target) {
                 setSelectedRelationship(null);
                 setShowForm(true);
@@ -181,23 +219,74 @@ export default function RelationshipMap({ workId, characters, relationships }: R
         []
     );
 
+    // 엣지 클릭 시 컨텍스트 메뉴 표시
     const handleEdgeClick = useCallback(
-        (_event: React.MouseEvent, edge: Edge) => {
-            const rel = edge.data as unknown as RelationshipWithNames;
-            if (rel && rel.id) {
-                setSelectedRelationship(rel);
-                setShowForm(true);
+        (event: React.MouseEvent, edge: Edge) => {
+            event.preventDefault();
+            const data = edge.data as Record<string, unknown>;
+            const originalRel = data.originalRelationship as RelationshipWithNames;
+            const reverseId = data.reverseId as string | undefined;
+
+            if (originalRel) {
+                setContextMenu({
+                    x: event.clientX,
+                    y: event.clientY,
+                    edgeId: edge.id,
+                    reverseId,
+                    relationship: originalRel,
+                });
             }
         },
         []
     );
 
-    const handleDeleteRelationship = async (relationshipId: string) => {
+    // 컨텍스트 메뉴 닫기
+    const closeContextMenu = useCallback(() => {
+        setContextMenu(null);
+    }, []);
+
+    // 엣지에서 수정
+    const handleEditFromContext = useCallback(() => {
+        if (contextMenu) {
+            setSelectedRelationship(contextMenu.relationship);
+            setShowForm(true);
+            setContextMenu(null);
+        }
+    }, [contextMenu]);
+
+    // 엣지에서 삭제
+    const handleDeleteFromContext = async () => {
+        if (!contextMenu) return;
+        if (!confirm('이 관계를 삭제하시겠습니까?')) {
+            setContextMenu(null);
+            return;
+        }
+
+        try {
+            // 메인 관계 삭제
+            await deleteRelationship(workId, contextMenu.edgeId);
+
+            // 양방향인 경우 반대 관계도 삭제
+            if (contextMenu.reverseId) {
+                await deleteRelationship(workId, contextMenu.reverseId);
+            }
+
+            setContextMenu(null);
+        } catch (error) {
+            console.error('Failed to delete relationship:', error);
+            alert('관계 삭제에 실패했습니다.');
+        }
+    };
+
+    // 관계 목록에서 삭제
+    const handleDeleteRelationship = async (relationshipId: string, reverseId?: string) => {
         if (!confirm('이 관계를 삭제하시겠습니까?')) return;
 
         try {
             await deleteRelationship(workId, relationshipId);
-            setEdges((eds) => eds.filter((e) => e.id !== relationshipId));
+            if (reverseId) {
+                await deleteRelationship(workId, reverseId);
+            }
         } catch (error) {
             console.error('Failed to delete relationship:', error);
             alert('관계 삭제에 실패했습니다.');
@@ -208,6 +297,15 @@ export default function RelationshipMap({ workId, characters, relationships }: R
         setShowForm(false);
         setSelectedRelationship(null);
     };
+
+    // 배경 클릭 시 컨텍스트 메뉴 닫기
+    useEffect(() => {
+        const handleClickOutside = () => setContextMenu(null);
+        if (contextMenu) {
+            document.addEventListener('click', handleClickOutside);
+            return () => document.removeEventListener('click', handleClickOutside);
+        }
+    }, [contextMenu]);
 
     return (
         <div className={styles.container}>
@@ -247,16 +345,40 @@ export default function RelationshipMap({ workId, characters, relationships }: R
                 </ReactFlow>
             </div>
 
+            {/* 엣지 컨텍스트 메뉴 */}
+            {contextMenu && (
+                <div
+                    className={styles.contextMenu}
+                    style={{
+                        position: 'fixed',
+                        left: contextMenu.x,
+                        top: contextMenu.y,
+                        zIndex: 1000,
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    <button onClick={handleEditFromContext} className={styles.contextMenuItem}>
+                        <Edit2 size={14} /> 수정
+                    </button>
+                    <button onClick={handleDeleteFromContext} className={styles.contextMenuItemDanger}>
+                        <Trash2 size={14} /> 삭제
+                    </button>
+                    <button onClick={closeContextMenu} className={styles.contextMenuItem}>
+                        <X size={14} /> 닫기
+                    </button>
+                </div>
+            )}
+
             {/* 관계 목록 */}
             <div className={styles.relationshipList}>
                 <h3 style={{ marginBottom: '16px', fontSize: '1.1rem' }}>관계 목록</h3>
-                {relationships.length === 0 ? (
+                {mergedRelationships.length === 0 ? (
                     <p style={{ color: '#888', fontSize: '0.9rem' }}>
                         등록된 관계가 없습니다. &quot;관계 추가&quot; 버튼을 눌러 관계를 추가하세요.
                     </p>
                 ) : (
                     <ul className={styles.listContainer}>
-                        {relationships.map((rel) => (
+                        {mergedRelationships.map((rel) => (
                             <li key={rel.id} className={styles.listItem}>
                                 <div className={styles.listContent}>
                                     <span className={styles.characterName}>{rel.from_name}</span>
@@ -264,12 +386,12 @@ export default function RelationshipMap({ workId, characters, relationships }: R
                                         className={styles.relationType}
                                         style={{ color: getRelationColor(rel.relation_type) }}
                                     >
-                                        {bidirectionalIds.has(rel.id) ? '↔' : '→'} {rel.relation_type || '관계'} {bidirectionalIds.has(rel.id) ? '↔' : '→'}
+                                        {rel.isBidirectional ? '↔' : '→'} {rel.relation_type || '관계'} {rel.isBidirectional ? '↔' : '→'}
                                     </span>
                                     <span className={styles.characterName}>{rel.to_name}</span>
                                 </div>
                                 <button
-                                    onClick={() => handleDeleteRelationship(rel.id)}
+                                    onClick={() => handleDeleteRelationship(rel.id, rel.reverseId)}
                                     className={styles.deleteButton}
                                     title="삭제"
                                 >

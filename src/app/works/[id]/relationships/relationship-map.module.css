@@ -287,3 +287,51 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* 컨텍스트 메뉴 */
+.contextMenu {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    padding: 4px;
+    min-width: 120px;
+}
+
+.contextMenuItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 12px;
+    background: none;
+    border: none;
+    font-size: 0.9rem;
+    color: #333;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.15s;
+}
+
+.contextMenuItem:hover {
+    background: #f5f5f5;
+}
+
+.contextMenuItemDanger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 12px;
+    background: none;
+    border: none;
+    font-size: 0.9rem;
+    color: #DC2626;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.15s;
+}
+
+.contextMenuItemDanger:hover {
+    background: #fef2f2;
+}
