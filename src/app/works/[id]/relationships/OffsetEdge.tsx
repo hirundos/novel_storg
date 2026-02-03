@@ -18,18 +18,17 @@ export function OffsetEdge({
     data,
 }: EdgeProps) {
     const offset = (data as any)?.curveOffset || 0;
+    const color = style?.stroke || '#333';
 
     // 1. 두 점 사이의 중점 계산
     const centerX = (sourceX + targetX) / 2;
     const centerY = (sourceY + targetY) / 2;
 
-    // 2. 두 점 사이의 벡터 계산
+    // 2. 법선 벡터 계산
     const dx = targetX - sourceX;
     const dy = targetY - sourceY;
     const len = Math.sqrt(dx * dx + dy * dy);
 
-    // 3. 법선 벡터(Normal Vector) 계산 (벡터를 90도 회전)
-    // (dx, dy)의 수직 벡터는 (-dy, dx)
     let nx = 0;
     let ny = 0;
     if (len > 0) {
@@ -37,48 +36,62 @@ export function OffsetEdge({
         ny = dx / len;
     }
 
-    // 4. 제어점(Control Point) 계산: 중점에서 법선 방향으로 offset만큼 이동
+    // 3. 제어점(Control Point)
     const controlX = centerX + nx * offset;
     const controlY = centerY + ny * offset;
 
-    // 5. 경로 단축 (화살표 가림 방지)
-    // 제어점(Control Point) 방향으로 끝점을 이동시켜 경로를 단축함.
-    // 화살표 머리가 노드 경계선 밖으로 확실히 나오도록 20px 이동 설정.
+    // 4. 경로 및 화살표 위치 계산
+    // 선을 화살표 크기만큼(약 8px) 짧게 그림 (화살표가 덮을 것이므로)
+    const shorten = 8;
 
     let finalTargetX = targetX;
     let finalTargetY = targetY;
-    if (markerEnd) {
-        // Target에서 Control Point 방향으로 벡터 계산
-        const tdx = controlX - targetX;
-        const tdy = controlY - targetY;
-        const tLen = Math.sqrt(tdx * tdx + tdy * tdy);
-        const shorten = 20; // 20px 단축 (확실하게 보이도록)
-        if (tLen > 0) {
-            finalTargetX = targetX + (tdx / tLen) * shorten;
-            finalTargetY = targetY + (tdy / tLen) * shorten;
-        }
+    let targetAngle = 0;
+
+    // Target 화살표 (markerEnd): Control -> Target 방향
+    const tdx = targetX - controlX;
+    const tdy = targetY - controlY;
+    targetAngle = Math.atan2(tdy, tdx) * (180 / Math.PI);
+
+    const tLen = Math.sqrt(tdx * tdx + tdy * tdy);
+    if (tLen > 0) {
+        finalTargetX = targetX - (tdx / tLen) * shorten;
+        finalTargetY = targetY - (tdy / tLen) * shorten;
     }
 
     let finalSourceX = sourceX;
     let finalSourceY = sourceY;
-    if (markerStart) {
-        // Source에서 Control Point 방향으로 벡터 계산
-        const sdx = controlX - sourceX;
-        const sdy = controlY - sourceY;
-        const sLen = Math.sqrt(sdx * sdx + sdy * sdy);
-        const shorten = 20; // 20px 단축
-        if (sLen > 0) {
-            finalSourceX = sourceX + (sdx / sLen) * shorten;
-            finalSourceY = sourceY + (sdy / sLen) * shorten;
-        }
+    let sourceAngle = 0;
+
+    // Source 화살표 (markerStart): Source -> Control 방향의 반대 (노드를 가리켜야 함)
+    const sdx = sourceX - controlX;
+    const sdy = sourceY - controlY;
+    // 기본 각도는 Source에서 나가는 방향(->). 화살표를 뒤집어야(<-) 하므로 +180도
+    sourceAngle = Math.atan2(sdy, sdx) * (180 / Math.PI) + 180;
+
+    const sLen = Math.sqrt(sdx * sdx + sdy * sdy);
+    if (sLen > 0) {
+        finalSourceX = sourceX - (sdx / sLen) * shorten;
+        finalSourceY = sourceY - (sdy / sLen) * shorten;
     }
 
-    // 6. 2차 베지어 곡선 경로 생성 (M: 시작점, Q: 제어점, 끝점)
-    const edgePath = `M ${finalSourceX} ${finalSourceY} Q ${controlX} ${controlY} ${finalTargetX} ${finalTargetY}`;
+    // React Flow에 전달할 경로
+    const pathSourceX = markerStart ? finalSourceX : sourceX;
+    const pathSourceY = markerStart ? finalSourceY : sourceY;
 
-    // 7. 라벨 위치 계산 (t=0.5 지점)
+    const pathTargetX = markerEnd ? finalTargetX : targetX;
+    const pathTargetY = markerEnd ? finalTargetY : targetY;
+
+    const edgePath = `M ${pathSourceX} ${pathSourceY} Q ${controlX} ${controlY} ${pathTargetX} ${pathTargetY}`;
+
+    // 라벨 위치
     const labelX = 0.25 * sourceX + 0.5 * controlX + 0.25 * targetX;
     const labelY = 0.25 * sourceY + 0.5 * controlY + 0.25 * targetY;
+
+    // 화살표 SVG (공통)
+    // 중심이 (0,0)이 아니라, 뾰족한 끝이 (12, 6) -> transform으로 조정
+    // path: 0,0에서 시작해서 12,6(끝)으로.
+    // transform: translateX(-10px) 정도로 조정해서 끝점이 좌표에 오게 함.
 
     return (
         <>
@@ -86,11 +99,12 @@ export function OffsetEdge({
                 id={id}
                 path={edgePath}
                 style={style}
-                markerEnd={markerEnd}
-                markerStart={markerStart}
+                markerEnd={undefined}
+                markerStart={undefined}
             />
-            {label && (
-                <EdgeLabelRenderer>
+
+            <EdgeLabelRenderer>
+                {label && (
                     <div
                         style={{
                             position: 'absolute',
@@ -108,8 +122,39 @@ export function OffsetEdge({
                     >
                         {label}
                     </div>
-                </EdgeLabelRenderer>
-            )}
+                )}
+
+                {/* Target 화살표 */}
+                {markerEnd && (
+                    <div
+                        style={{
+                            position: 'absolute',
+                            transform: `translate(-50%, -50%) translate(${targetX}px, ${targetY}px) rotate(${targetAngle}deg)`,
+                            pointerEvents: 'none',
+                        }}
+                    >
+                        {/* 화살표 끝(12,6)이 중심(0,0)에 오도록 왼쪽으로 이동 */}
+                        <svg width="12" height="12" viewBox="0 0 12 12" style={{ display: 'block', transform: 'translateX(-9px)' }}>
+                            <path d="M0,0 L12,6 L0,12 L3,6 Z" fill={color} />
+                        </svg>
+                    </div>
+                )}
+
+                {/* Source 화살표 */}
+                {markerStart && (
+                    <div
+                        style={{
+                            position: 'absolute',
+                            transform: `translate(-50%, -50%) translate(${sourceX}px, ${sourceY}px) rotate(${sourceAngle}deg)`,
+                            pointerEvents: 'none',
+                        }}
+                    >
+                        <svg width="12" height="12" viewBox="0 0 12 12" style={{ display: 'block', transform: 'translateX(-9px)' }}>
+                            <path d="M0,0 L12,6 L0,12 L3,6 Z" fill={color} />
+                        </svg>
+                    </div>
+                )}
+            </EdgeLabelRenderer>
         </>
     );
 }
