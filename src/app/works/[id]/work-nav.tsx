@@ -11,6 +11,7 @@ export default function WorkNav({ id }: { id: string }) {
     const isOverview = pathname === `/works/${id}`;
     const isCharacters = pathname.startsWith(`/works/${id}/characters`);
     const isRules = pathname.startsWith(`/works/${id}/rules`);
+    const isRelationships = pathname.startsWith(`/works/${id}/relationships`);
 
     return (
         <nav className={styles.nav}>
@@ -25,6 +26,12 @@ export default function WorkNav({ id }: { id: string }) {
                 className={clsx(styles.link, isCharacters && styles.activeLink)}
             >
                 등장인물
+            </Link>
+            <Link
+                href={`/works/${id}/relationships`}
+                className={clsx(styles.link, isRelationships && styles.activeLink)}
+            >
+                인물 관계도
             </Link>
             <Link
                 href={`/works/${id}/rules`}
