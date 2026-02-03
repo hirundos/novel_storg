@@ -18,7 +18,7 @@ export function OffsetEdge({
     data,
 }: EdgeProps) {
     const offset = (data as any)?.curveOffset || 0;
-    const color = style?.stroke || '#333';
+    const color = (data as any)?.color || style?.stroke || '#333';
 
     // 1. 두 점 사이의 중점 계산
     const centerX = (sourceX + targetX) / 2;
@@ -41,8 +41,8 @@ export function OffsetEdge({
     const controlY = centerY + ny * offset;
 
     // 4. 경로 및 화살표 위치 계산
-    // 선을 화살표 크기만큼(약 8px) 짧게 그림 (화살표가 덮을 것이므로)
-    const shorten = 8;
+    // 선을 끊지 않고 끝까지 그림 (Overlay 화살표가 위에 덮임)
+    const shorten = 0;
 
     let finalTargetX = targetX;
     let finalTargetY = targetY;

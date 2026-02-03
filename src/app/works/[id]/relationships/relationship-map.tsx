@@ -227,6 +227,7 @@ export default function RelationshipMap({ workId, characters, relationships }: R
             },
             data: {
                 ...rel,
+                color: getRelationColor(rel.relation_type),
                 // 원본 관계 데이터 찾기
                 originalRelationship: relationships.find(r => r.id === rel.id)
             } as Record<string, unknown>,
