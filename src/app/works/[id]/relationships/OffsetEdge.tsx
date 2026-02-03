@@ -41,8 +41,37 @@ export function OffsetEdge({
     const controlX = centerX + nx * offset;
     const controlY = centerY + ny * offset;
 
-    // 5. 2차 베지어 곡선 경로 생성 (M: 시작점, Q: 제어점, 끝점)
-    const edgePath = `M ${sourceX} ${sourceY} Q ${controlX} ${controlY} ${targetX} ${targetY}`;
+    // 5. 경로 단축 (화살표 가림 방지)
+    // markerEnd(끝점 화살표)가 있으면 target을 제어점 쪽으로 당김
+    let finalTargetX = targetX;
+    let finalTargetY = targetY;
+    if (markerEnd) {
+        const tdx = controlX - targetX;
+        const tdy = controlY - targetY;
+        const tLen = Math.sqrt(tdx * tdx + tdy * tdy);
+        const shorten = 4; // 4px 당김
+        if (tLen > 0) {
+            finalTargetX = targetX + (tdx / tLen) * shorten;
+            finalTargetY = targetY + (tdy / tLen) * shorten;
+        }
+    }
+
+    // markerStart(시작점 화살표)가 있으면 source를 제어점 쪽으로 당김
+    let finalSourceX = sourceX;
+    let finalSourceY = sourceY;
+    if (markerStart) {
+        const sdx = controlX - sourceX;
+        const sdy = controlY - sourceY;
+        const sLen = Math.sqrt(sdx * sdx + sdy * sdy);
+        const shorten = 4; // 4px 당김
+        if (sLen > 0) {
+            finalSourceX = sourceX + (sdx / sLen) * shorten;
+            finalSourceY = sourceY + (sdy / sLen) * shorten;
+        }
+    }
+
+    // 2차 베지어 곡선 경로 생성 (M: 시작점, Q: 제어점, 끝점)
+    const edgePath = `M ${finalSourceX} ${finalSourceY} Q ${controlX} ${controlY} ${finalTargetX} ${finalTargetY}`;
 
     // 6. 라벨 위치 계산 (t=0.5 지점)
     // Quadratic Bezier 공식: (1-t)^2 * P0 + 2(1-t)t * P1 + t^2 * P2
