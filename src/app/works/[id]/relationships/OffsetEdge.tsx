@@ -93,6 +93,9 @@ export function OffsetEdge({
     // path: 0,0에서 시작해서 12,6(끝)으로.
     // transform: translateX(-10px) 정도로 조정해서 끝점이 좌표에 오게 함.
 
+    // 디버깅 로그
+    console.log(`OffsetEdge [${id}]:`, { markerEnd, markerStart, color, targetX, targetY });
+
     return (
         <>
             <BaseEdge
@@ -124,21 +127,19 @@ export function OffsetEdge({
                     </div>
                 )}
 
-                {/* Target 화살표 */}
-                {markerEnd && (
-                    <div
-                        style={{
-                            position: 'absolute',
-                            transform: `translate(-50%, -50%) translate(${targetX}px, ${targetY}px) rotate(${targetAngle}deg)`,
-                            pointerEvents: 'none',
-                        }}
-                    >
-                        {/* 화살표 끝(12,6)이 중심(0,0)에 오도록 왼쪽으로 이동 */}
-                        <svg width="12" height="12" viewBox="0 0 12 12" style={{ display: 'block', transform: 'translateX(-9px)' }}>
-                            <path d="M0,0 L12,6 L0,12 L3,6 Z" fill={color} />
-                        </svg>
-                    </div>
-                )}
+                {/* Target 화살표 (조건 없이 강제 렌더링, 빨간색 디버깅) */}
+                <div
+                    style={{
+                        position: 'absolute',
+                        transform: `translate(-50%, -50%) translate(${targetX}px, ${targetY}px) rotate(${targetAngle}deg)`,
+                        pointerEvents: 'none',
+                        zIndex: 1000, // 최상단 표시
+                    }}
+                >
+                    <svg width="20" height="20" viewBox="0 0 12 12" style={{ display: 'block', transform: 'translateX(-9px)' }}>
+                        <path d="M0,0 L12,6 L0,12 L3,6 Z" fill="red" />
+                    </svg>
+                </div>
 
                 {/* Source 화살표 */}
                 {markerStart && (
@@ -147,6 +148,7 @@ export function OffsetEdge({
                             position: 'absolute',
                             transform: `translate(-50%, -50%) translate(${sourceX}px, ${sourceY}px) rotate(${sourceAngle}deg)`,
                             pointerEvents: 'none',
+                            zIndex: 1000,
                         }}
                     >
                         <svg width="12" height="12" viewBox="0 0 12 12" style={{ display: 'block', transform: 'translateX(-9px)' }}>
