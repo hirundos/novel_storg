@@ -59,6 +59,7 @@ interface MergedRelationship {
     relation_type: string | null;
     isBidirectional: boolean;
     reverseId?: string; // 반대 방향 관계 ID (삭제 시 필요)
+    curveOffset?: number; // 곡선 오프셋 (다른 관계 유형일 때 겹침 방지)
 }
 
 function mergeRelationships(relationships: RelationshipWithNames[]): MergedRelationship[] {
@@ -76,19 +77,45 @@ function mergeRelationships(relationships: RelationshipWithNames[]): MergedRelat
         );
 
         if (reverse) {
-            // 양방향 관계: 하나만 표시
-            merged.push({
-                id: rel.id,
-                from_character: rel.from_character,
-                to_character: rel.to_character,
-                from_name: rel.from_name,
-                to_name: rel.to_name,
-                relation_type: rel.relation_type,
-                isBidirectional: true,
-                reverseId: reverse.id,
-            });
-            processedIds.add(rel.id);
-            processedIds.add(reverse.id);
+            // 같은 관계 유형이면 양방향으로 병합
+            if (rel.relation_type === reverse.relation_type) {
+                merged.push({
+                    id: rel.id,
+                    from_character: rel.from_character,
+                    to_character: rel.to_character,
+                    from_name: rel.from_name,
+                    to_name: rel.to_name,
+                    relation_type: rel.relation_type,
+                    isBidirectional: true,
+                    reverseId: reverse.id,
+                });
+                processedIds.add(rel.id);
+                processedIds.add(reverse.id);
+            } else {
+                // 다른 관계 유형이면 각각 표시 (곡선으로 겹침 방지)
+                merged.push({
+                    id: rel.id,
+                    from_character: rel.from_character,
+                    to_character: rel.to_character,
+                    from_name: rel.from_name,
+                    to_name: rel.to_name,
+                    relation_type: rel.relation_type,
+                    isBidirectional: false,
+                    curveOffset: 30, // 위로 곡선
+                });
+                merged.push({
+                    id: reverse.id,
+                    from_character: reverse.from_character,
+                    to_character: reverse.to_character,
+                    from_name: reverse.from_name,
+                    to_name: reverse.to_name,
+                    relation_type: reverse.relation_type,
+                    isBidirectional: false,
+                    curveOffset: -30, // 아래로 곡선
+                });
+                processedIds.add(rel.id);
+                processedIds.add(reverse.id);
+            }
         } else {
             // 단방향 관계
             merged.push({
@@ -159,12 +186,14 @@ export default function RelationshipMap({ workId, characters, relationships }: R
         });
     }, [characters]);
 
-    // 엣지 생성 (양방향 관계는 하나로 표시)
+    // 엣지 생성 (양방향 관계는 하나로 표시, 다른 유형은 곡선으로 분리)
     const createEdges = useCallback((): Edge[] => {
         return mergedRelationships.map((rel) => ({
             id: rel.id,
             source: rel.from_character,
             target: rel.to_character,
+            // 다른 유형의 양방향이면 곡선 타입 사용
+            type: rel.curveOffset ? 'smoothstep' : 'default',
             label: rel.isBidirectional
                 ? `↔ ${rel.relation_type || '관계'}`
                 : (rel.relation_type || ''),
