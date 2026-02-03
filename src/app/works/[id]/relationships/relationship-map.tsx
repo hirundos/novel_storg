@@ -165,29 +165,14 @@ export default function RelationshipMap({ workId, characters, relationships }: R
 
         return characters.map((char, index) => {
             const angle = (2 * Math.PI * index) / characters.length - Math.PI / 2;
+            const x = centerX + radius * Math.cos(angle);
+            const y = centerY + radius * Math.sin(angle);
             return {
                 id: char.id,
-                type: 'default',
-                position: {
-                    x: centerX + radius * Math.cos(angle),
-                    y: centerY + radius * Math.sin(angle),
-                },
+                position: { x, y },
                 data: {
-                    label: (
-                        <div className={styles.nodeContent}>
-                            <div className={styles.nodeName}>{char.name}</div>
-                            {char.role && <div className={styles.nodeRole}>{char.role}</div>}
-                        </div>
-                    ),
-                },
-                style: {
-                    background: '#fff',
-                    border: '2px solid #d0d0d0',
-                    borderRadius: '12px',
-                    padding: '10px 16px',
-                    fontSize: '14px',
-                    minWidth: '100px',
-                    textAlign: 'center' as const,
+                    label: char.name,
+                    role: char.role
                 },
             };
         });
@@ -244,7 +229,7 @@ export default function RelationshipMap({ workId, characters, relationships }: R
 
     useEffect(() => {
         setEdges(createEdges());
-    }, [relationships, createEdges, setEdges]);
+    }, [relationships, createEdges, setEdges, nodes]); // nodes 의존성 추가
 
     const onConnect = useCallback(
         (params: Connection) => {
@@ -370,12 +355,14 @@ export default function RelationshipMap({ workId, characters, relationships }: R
                 <ReactFlow
                     nodes={nodes}
                     edges={edges}
+                    // nodeTypes={nodeTypes}
                     edgeTypes={edgeTypes}
                     onNodesChange={onNodesChange}
                     onEdgesChange={onEdgesChange}
                     onConnect={onConnect}
                     onEdgeClick={handleEdgeClick}
                     fitView
+                    className={styles.flow}
                     attributionPosition="bottom-left"
                 >
                     <Controls />
