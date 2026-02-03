@@ -49,7 +49,7 @@ export function OffsetEdge({
         const tdx = controlX - targetX;
         const tdy = controlY - targetY;
         const tLen = Math.sqrt(tdx * tdx + tdy * tdy);
-        const shorten = 4; // 4px 당김
+        const shorten = 15; // 15px 당김 (화살표 크기 고려)
         if (tLen > 0) {
             finalTargetX = targetX + (tdx / tLen) * shorten;
             finalTargetY = targetY + (tdy / tLen) * shorten;
@@ -63,7 +63,7 @@ export function OffsetEdge({
         const sdx = controlX - sourceX;
         const sdy = controlY - sourceY;
         const sLen = Math.sqrt(sdx * sdx + sdy * sdy);
-        const shorten = 4; // 4px 당김
+        const shorten = 15; // 15px 당김
         if (sLen > 0) {
             finalSourceX = sourceX + (sdx / sLen) * shorten;
             finalSourceY = sourceY + (sdy / sLen) * shorten;
