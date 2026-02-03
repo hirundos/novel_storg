@@ -17,12 +17,17 @@ import '@xyflow/react/dist/style.css';
 import { RelationshipWithNames, deleteRelationship } from '@/actions/relationship-actions';
 import RelationshipForm from './relationship-form';
 import { OffsetEdge } from './OffsetEdge';
+import CharacterNode from './CharacterNode';
 import styles from './relationship-map.module.css';
 import { Plus, Trash2, Edit2, X } from 'lucide-react';
 
 // 커스텀 엣지 타입 등록
 const edgeTypes = {
     offset: OffsetEdge,
+};
+
+const nodeTypes = {
+    character: CharacterNode,
 };
 
 interface Character {
@@ -169,6 +174,7 @@ export default function RelationshipMap({ workId, characters, relationships }: R
             const y = centerY + radius * Math.sin(angle);
             return {
                 id: char.id,
+                type: 'character',
                 position: { x, y },
                 data: {
                     label: char.name,
@@ -180,43 +186,80 @@ export default function RelationshipMap({ workId, characters, relationships }: R
 
     // 엣지 생성 (양방향 관계는 하나로 표시, 다른 유형은 곡선으로 분리)
     const createEdges = useCallback((): Edge[] => {
-        return mergedRelationships.map((rel) => ({
-            id: rel.id,
-            source: rel.from_character,
-            target: rel.to_character,
-            // 다른 유형의 양방향이면 커스텀 오프셋 엣지 사용
-            type: rel.curveOffset ? 'offset' : 'default',
-            label: rel.isBidirectional
-                ? `↔ ${rel.relation_type || '관계'}`
-                : (rel.relation_type || ''),
-            labelStyle: {
-                fontSize: 12,
-                fontWeight: 600,
-                fill: '#333',
-            },
-            labelBgStyle: { fill: '#fff', fillOpacity: 0.9 },
-            labelBgPadding: [4, 8] as [number, number],
-            style: {
-                stroke: getRelationColor(rel.relation_type),
-                strokeWidth: rel.isBidirectional ? 3 : 2,
-                cursor: 'pointer',
-            },
-            // 양방향이면 양쪽 화살표
-            markerStart: rel.isBidirectional ? {
-                type: MarkerType.ArrowClosed,
-                color: getRelationColor(rel.relation_type),
-            } : undefined,
-            markerEnd: {
-                type: MarkerType.ArrowClosed,
-                color: getRelationColor(rel.relation_type),
-            },
-            data: {
-                ...rel,
-                color: getRelationColor(rel.relation_type),
-                // 원본 관계 데이터 찾기
-                originalRelationship: relationships.find(r => r.id === rel.id)
-            } as Record<string, unknown>,
-        }));
+        return mergedRelationships.map((rel) => {
+            let sourceHandle = 'bottom';
+            let targetHandle = 'top';
+
+            // 단방향 관계일 때만 핸들 위치 결정 로직 적용
+            if (!rel.isBidirectional) {
+                const fromNode = nodes.find(n => n.id === rel.from_character);
+                const toNode = nodes.find(n => n.id === rel.to_character);
+
+                if (fromNode && toNode && fromNode.position && toNode.position) {
+                    const dy = toNode.position.y - fromNode.position.y;
+                    const dx = toNode.position.x - fromNode.position.x;
+
+                    // 노드 간의 상대적 위치에 따라 핸들 결정
+                    if (Math.abs(dx) > Math.abs(dy)) { // 주로 좌우 관계
+                        if (dx > 0) { // toNode가 fromNode의 오른쪽에 있음
+                            sourceHandle = 'right';
+                            targetHandle = 'left';
+                        } else { // toNode가 fromNode의 왼쪽에 있음
+                            sourceHandle = 'left';
+                            targetHandle = 'right';
+                        }
+                    } else { // 주로 상하 관계
+                        if (dy > 0) { // toNode가 fromNode의 아래에 있음
+                            sourceHandle = 'bottom';
+                            targetHandle = 'top';
+                        } else { // toNode가 fromNode의 위에 있음
+                            sourceHandle = 'top';
+                            targetHandle = 'bottom';
+                        }
+                    }
+                }
+            }
+
+            return {
+                id: rel.id,
+                source: rel.from_character,
+                target: rel.to_character,
+                sourceHandle: rel.isBidirectional ? undefined : sourceHandle,
+                targetHandle: rel.isBidirectional ? undefined : targetHandle,
+                // 다른 유형의 양방향이면 커스텀 오프셋 엣지 사용
+                type: rel.curveOffset ? 'offset' : 'default',
+                label: rel.isBidirectional
+                    ? `↔ ${rel.relation_type || '관계'}`
+                    : (rel.relation_type || ''),
+                labelStyle: {
+                    fontSize: 12,
+                    fontWeight: 600,
+                    fill: '#333',
+                },
+                labelBgStyle: { fill: '#fff', fillOpacity: 0.9 },
+                labelBgPadding: [4, 8] as [number, number],
+                style: {
+                    stroke: getRelationColor(rel.relation_type),
+                    strokeWidth: rel.isBidirectional ? 3 : 2,
+                    cursor: 'pointer',
+                },
+                // 양방향이면 양쪽 화살표
+                markerStart: rel.isBidirectional ? {
+                    type: MarkerType.ArrowClosed,
+                    color: getRelationColor(rel.relation_type),
+                } : undefined,
+                markerEnd: {
+                    type: MarkerType.ArrowClosed,
+                    color: getRelationColor(rel.relation_type),
+                },
+                data: {
+                    ...rel,
+                    color: getRelationColor(rel.relation_type),
+                    // 원본 관계 데이터 찾기
+                    originalRelationship: relationships.find(r => r.id === rel.id)
+                } as Record<string, unknown>,
+            };
+        });
     }, [mergedRelationships, relationships]);
 
     const [nodes, setNodes, onNodesChange] = useNodesState(createNodes());
@@ -355,7 +398,7 @@ export default function RelationshipMap({ workId, characters, relationships }: R
                 <ReactFlow
                     nodes={nodes}
                     edges={edges}
-                    // nodeTypes={nodeTypes}
+                    nodeTypes={nodeTypes}
                     edgeTypes={edgeTypes}
                     onNodesChange={onNodesChange}
                     onEdgesChange={onEdgesChange}

@@ -41,16 +41,8 @@ export function OffsetEdge({
     const controlY = centerY + ny * offset;
 
     // 4. 경로 및 화살표 위치 계산
-    // 기본은 선을 끊지 않음 (shorten = 0)
-    // 단, 역방향(아래->위)인 경우 Default Node 특성상 Target이 Top Handle이 되므로,
-    // 화살표가 노드 상단에 묻히는 문제가 있음.
-    // 이를 해결하기 위해 선을 연장(Extend)하여 노드를 관통해 하단(Bottom)처럼 보이게 만듦.
-    let extendLength = 0;
-    if (sourceY > targetY + 20) { // 아래에서 위로 올라가는 관계
-        extendLength = 55; // 노드 높이(약 60px)만큼 연장
-    }
-
-    const shorten = -extendLength; // 음수면 선을 연장함
+    // 선을 끊지 않고 끝까지 그림 (Overlay 화살표가 위에 덮임)
+    const shorten = 0;
 
     let finalTargetX = targetX;
     let finalTargetY = targetY;
