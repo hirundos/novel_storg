@@ -17,7 +17,7 @@
 ### 작품 상세
 - **경로**: `/works/[id]`  
 - **파일**: `src/app/works/[id]/page.tsx`
-- **레이아웃**: 탭 네비게이션 (`작품 개요`, `등장인물`, `세계관 설정`, `스토리 아크`)
+- **레이아웃**: 탭 네비게이션 (`작품 개요`, `등장인물`, `인물 관계도`, `세계관 설정`, `스토리 아크`)
 
 ## 캐릭터 관리 (Characters)
 
@@ -82,6 +82,31 @@
 ### Server Actions
 - `upsertArc(formData)`: 생성/수정 통합
 - `deleteArc(workId, arcId)`: 삭제
+
+## 인물 관계도 (Relationships)
+
+### 관계도 조회
+- **경로**: `/works/[id]/relationships`
+- **파일**: `src/app/works/[id]/relationships/page.tsx`
+- **기능**:
+  - React Flow 기반 그래프 시각화
+  - 캐릭터를 노드로, 관계를 화살표 선으로 표현
+  - 드래그 앤 드롭으로 노드 위치 조정
+  - 관계 유형별 색상 구분 (가족, 친구, 연인, 적대 등)
+
+### 관계 추가/수정
+- **파일**: `relationship-form.tsx`
+- **필드**:
+  - 인물 1* (select) - from_character
+  - 인물 2* (select) - to_character
+  - 관계 유형 (select) - 가족, 친구, 연인, 적대, 동료, 스승, 제자, 라이벌, 기타
+  - 메모 (textarea)
+
+### Server Actions
+**파일**: `src/actions/relationship-actions.ts`
+- `getRelationships(workId)`: 관계 목록 조회 (캐릭터 이름 포함)
+- `upsertRelationship(formData)`: 생성/수정 통합
+- `deleteRelationship(workId, relationshipId)`: 삭제
 
 ## 공통 컴포넌트
 
@@ -228,10 +253,7 @@ Supabase SQL Editor에서 실행 필요:
 
 ## 향후 추가 예정 기능 (Roadmap)
 
-### ② 인물 관계도 시각화 (Relationship Map)
-캐릭터를 노드로, 관계를 선으로 연결하여 시각적으로 표현. 복잡한 인물 관계를 한눈에 파악 가능.
-
-### ③ 위키형 하이퍼링크 (Wiki Linking)
+### ② 위키형 하이퍼링크 (Wiki Linking)
 노트에 링크 기능을 추가할 수 있도록 하여 해당 설정 페이지로 링크. 설정 간 유기적 연결 지원.
 
 ### ④ 타임라인(연대기) 기능 (Chronology)
