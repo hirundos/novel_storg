@@ -99,6 +99,7 @@ function mergeRelationships(relationships: RelationshipWithNames[]): MergedRelat
                 processedIds.add(reverse.id);
             } else {
                 // 다른 관계 유형이면 각각 표시 (곡선으로 겹침 방지)
+                // 중요: 둘 다 양수 값을 주어야 각자의 진행 방향 기준 '오른쪽'으로 휘어서 서로 갈라짐 (우측 통행)
                 merged.push({
                     id: rel.id,
                     from_character: rel.from_character,
@@ -107,7 +108,7 @@ function mergeRelationships(relationships: RelationshipWithNames[]): MergedRelat
                     to_name: rel.to_name,
                     relation_type: rel.relation_type,
                     isBidirectional: false,
-                    curveOffset: 30, // 위로 곡선
+                    curveOffset: 40,
                 });
                 merged.push({
                     id: reverse.id,
@@ -117,7 +118,7 @@ function mergeRelationships(relationships: RelationshipWithNames[]): MergedRelat
                     to_name: reverse.to_name,
                     relation_type: reverse.relation_type,
                     isBidirectional: false,
-                    curveOffset: -30, // 아래로 곡선
+                    curveOffset: 40,
                 });
                 processedIds.add(rel.id);
                 processedIds.add(reverse.id);
