@@ -42,32 +42,35 @@ export function OffsetEdge({
     const controlY = centerY + ny * offset;
 
     // 5. 경로 단축 (화살표 가림 방지)
-    // markerEnd(끝점 화살표)가 있으면 target을 제어점 쪽으로 당김
+    // Handle Position에 따라 노드 바깥 방향으로 점을 이동시킴
+    // Top: (0, -1), Bottom: (0, 1), Left: (-1, 0), Right: (1, 0)
+
+    const getOffsetVector = (position: string): { x: number, y: number } => {
+        switch (position) {
+            case 'top': return { x: 0, y: -1 };
+            case 'bottom': return { x: 0, y: 1 };
+            case 'left': return { x: -1, y: 0 };
+            case 'right': return { x: 1, y: 0 };
+            default: return { x: 0, y: 0 };
+        }
+    };
+
     let finalTargetX = targetX;
     let finalTargetY = targetY;
     if (markerEnd) {
-        const tdx = controlX - targetX;
-        const tdy = controlY - targetY;
-        const tLen = Math.sqrt(tdx * tdx + tdy * tdy);
-        const shorten = 15; // 15px 당김 (화살표 크기 고려)
-        if (tLen > 0) {
-            finalTargetX = targetX + (tdx / tLen) * shorten;
-            finalTargetY = targetY + (tdy / tLen) * shorten;
-        }
+        const vec = getOffsetVector(targetPosition as string);
+        const shorten = 15;
+        finalTargetX = targetX + vec.x * shorten;
+        finalTargetY = targetY + vec.y * shorten;
     }
 
-    // markerStart(시작점 화살표)가 있으면 source를 제어점 쪽으로 당김
     let finalSourceX = sourceX;
     let finalSourceY = sourceY;
     if (markerStart) {
-        const sdx = controlX - sourceX;
-        const sdy = controlY - sourceY;
-        const sLen = Math.sqrt(sdx * sdx + sdy * sdy);
-        const shorten = 15; // 15px 당김
-        if (sLen > 0) {
-            finalSourceX = sourceX + (sdx / sLen) * shorten;
-            finalSourceY = sourceY + (sdy / sLen) * shorten;
-        }
+        const vec = getOffsetVector(sourcePosition as string);
+        const shorten = 15;
+        finalSourceX = sourceX + vec.x * shorten;
+        finalSourceY = sourceY + vec.y * shorten;
     }
 
     // 2차 베지어 곡선 경로 생성 (M: 시작점, Q: 제어점, 끝점)
