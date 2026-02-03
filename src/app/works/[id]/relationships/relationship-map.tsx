@@ -16,8 +16,14 @@ import {
 import '@xyflow/react/dist/style.css';
 import { RelationshipWithNames, deleteRelationship } from '@/actions/relationship-actions';
 import RelationshipForm from './relationship-form';
+import { OffsetEdge } from './OffsetEdge';
 import styles from './relationship-map.module.css';
 import { Plus, Trash2, Edit2, X } from 'lucide-react';
+
+// 커스텀 엣지 타입 등록
+const edgeTypes = {
+    offset: OffsetEdge,
+};
 
 interface Character {
     id: string;
@@ -192,8 +198,8 @@ export default function RelationshipMap({ workId, characters, relationships }: R
             id: rel.id,
             source: rel.from_character,
             target: rel.to_character,
-            // 다른 유형의 양방향이면 곡선 타입 사용
-            type: rel.curveOffset ? 'smoothstep' : 'default',
+            // 다른 유형의 양방향이면 커스텀 오프셋 엣지 사용
+            type: rel.curveOffset ? 'offset' : 'default',
             label: rel.isBidirectional
                 ? `↔ ${rel.relation_type || '관계'}`
                 : (rel.relation_type || ''),
@@ -362,6 +368,7 @@ export default function RelationshipMap({ workId, characters, relationships }: R
                 <ReactFlow
                     nodes={nodes}
                     edges={edges}
+                    edgeTypes={edgeTypes}
                     onNodesChange={onNodesChange}
                     onEdgesChange={onEdgesChange}
                     onConnect={onConnect}
