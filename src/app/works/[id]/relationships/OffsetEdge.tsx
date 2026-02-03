@@ -42,8 +42,8 @@ export function OffsetEdge({
     const controlY = centerY + ny * offset;
 
     // 5. 경로 단축 (화살표 가림 방지)
-    // 제어점(Control Point) 방향으로 끝점을 이동시켜 경로를 단축함
-    // 이렇게 하면 엣지가 궤적 그대로 뒤로 물러나므로 화살표가 자연스럽게 위치함
+    // 제어점(Control Point) 방향으로 끝점을 이동시켜 경로를 단축함.
+    // 화살표 머리가 노드 경계선 밖으로 확실히 나오도록 20px 이동 설정.
 
     let finalTargetX = targetX;
     let finalTargetY = targetY;
@@ -52,7 +52,7 @@ export function OffsetEdge({
         const tdx = controlX - targetX;
         const tdy = controlY - targetY;
         const tLen = Math.sqrt(tdx * tdx + tdy * tdy);
-        const shorten = 12; // 화살표 크기만큼 단축 (너무 멀지 않게 12px 조정)
+        const shorten = 20; // 20px 단축 (확실하게 보이도록)
         if (tLen > 0) {
             finalTargetX = targetX + (tdx / tLen) * shorten;
             finalTargetY = targetY + (tdy / tLen) * shorten;
@@ -66,7 +66,7 @@ export function OffsetEdge({
         const sdx = controlX - sourceX;
         const sdy = controlY - sourceY;
         const sLen = Math.sqrt(sdx * sdx + sdy * sdy);
-        const shorten = 12;
+        const shorten = 20; // 20px 단축
         if (sLen > 0) {
             finalSourceX = sourceX + (sdx / sLen) * shorten;
             finalSourceY = sourceY + (sdy / sLen) * shorten;
