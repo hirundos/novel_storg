@@ -1,5 +1,33 @@
 # 변경 이력 (Changelog)
 
+## [2026-02-03] 인물 관계도 시각화 및 UX 고도화
+
+### 추가된 기능
+- **인물 관계도 (Relationship Map)**: React Flow를 활용한 캐릭터 간 관계 시각화
+- **지능형 엣지 핸들링**: 노드 간의 상대적 위치에 따라 자동으로 최적의 핸들(상/하/좌/우)을 선택하여 연결
+- **커스텀 관계 표시**: 단방향, 양방향 관계 구분 및 관계 유형별 전용 색상 적용
+- **관계 관리 인터페이스**: 그래프 상에서 엣지 클릭을 통한 직접 수정/삭제 기능 (Context Menu)
+- **범례(Legend) 시스템**: 관계 유형별 색상 및 양방향 표시 안내 추가
+
+### 기술적 개선 사항
+- **SVG Overlay 화살표**: React Flow의 기본 마커 대신 사용자 정의 SVG 화살표를 Overlay 방식으로 구현하여 가시성 및 색상 일관성 확보
+- **커스텀 노드 (`CharacterNode`)**: 4방향 핸들을 갖춘 전용 노드 컴포넌트 구현으로 정밀한 연결 제어
+- **오프셋 베지어 곡선**: 동일한 캐릭터 간 여러 관계가 있을 경우 겹치지 않도록 커스텀 곡선(`OffsetEdge`) 로직 적용
+- **반응형 상태 관리**: 인물 정보나 관계 변경 시 수동 새로고침 없이 그래프에 즉시 반영되도록 `useEffect` 및 `useNodesState`, `useEdgesState` 최적화
+
+### 파일 변경
+#### 신규 파일
+- `src/app/works/[id]/relationships/relationship-map.tsx`: 메인 시각화 컴포넌트
+- `src/app/works/[id]/relationships/CharacterNode.tsx`: 4방향 핸들 커스텀 노드
+- `src/app/works/[id]/relationships/OffsetEdge.tsx`: 커스텀 곡선 및 화살표 렌더링 엣지
+- `src/app/works/[id]/relationships/relationship-map.module.css`: 관계도 전용 스타일링
+
+#### 수정된 파일
+- `src/app/works/[id]/relationships/page.tsx`: 데이터 페칭 및 관계도 페이지 레이아웃
+- `src/actions/relationship-actions.ts`: 관계 삭제 및 CRUD 서버 액션 보강
+
+---
+
 ## [2026-02-02] UI/UX 개선 - Notebook Aesthetic
 
 ### 추가된 기능

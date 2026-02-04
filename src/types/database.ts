@@ -393,6 +393,43 @@ export interface Database {
                     }
                 ]
             }
+            chronology_events: {
+                Row: {
+                    id: string
+                    work_id: string
+                    title: string
+                    description: string | null
+                    display_date: string
+                    order_index: number
+                    created_at: string
+                }
+                Insert: {
+                    id?: string
+                    work_id: string
+                    title: string
+                    description?: string | null
+                    display_date?: string
+                    order_index?: number
+                    created_at?: string
+                }
+                Update: {
+                    id?: string
+                    work_id?: string
+                    title?: string
+                    description?: string | null
+                    display_date?: string
+                    order_index?: number
+                    created_at?: string
+                }
+                Relationships: [
+                    {
+                        foreignKeyName: "chronology_events_work_id_fkey"
+                        columns: ["work_id"]
+                        referencedRelation: "works"
+                        referencedColumns: ["id"]
+                    }
+                ]
+            }
         }
         Views: {
             [_ in never]: never

@@ -45,6 +45,12 @@ export default function WorkNav({ id }: { id: string }) {
             >
                 스토리 아크
             </Link>
+            <Link
+                href={`/works/${id}/chronology`}
+                className={clsx(styles.link, pathname.startsWith(`/works/${id}/chronology`) && styles.activeLink)}
+            >
+                연대기
+            </Link>
         </nav>
     );
 }

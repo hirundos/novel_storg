@@ -250,3 +250,15 @@ import { createClient } from '@/lib/supabase-client'
   - `src/components/DynamicFields.tsx` (UI)
   - `docs/sql/add_attribute_templates.sql` (마이그레이션)
 - **상세 문서**: [features.md#속성-템플릿-시스템](./features.md)
+### ✅ 인물 관계도 시각화 (2026-02-03)
+- **목적**: 캐릭터 간의 복잡한 관계를 한눈에 파악하고 직관적으로 관리
+- **핵심 기능**:
+  - React Flow 기반 인터랙티브 그래프 (노드 드래그, 줌, 핏뷰)
+  - 노드 위치에 따른 상대적 핸들 바인딩 (상/하/좌/우 지능형 선택)
+  - SVG Overlay 방식을 통한 고품질 화살표 및 관계 유형별 색상 적용
+  - 엣지 컨텍스트 메뉴를 통한 즉각적인 관계 수정 및 삭제
+- **주요 파일**: 
+  - `src/app/works/[id]/relationships/relationship-map.tsx` (메인 UI)
+  - `src/app/works/[id]/relationships/OffsetEdge.tsx` (커스텀 엣지 로직)
+  - `src/app/works/[id]/relationships/CharacterNode.tsx` (핸들 최적화 노드)
+- **상세 문서**: [features.md#인물-관계도-시각화](./features.md)
