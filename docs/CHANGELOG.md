@@ -1,5 +1,41 @@
 # 변경 이력 (Changelog)
 
+## [2026-02-04] 스토리룸 UI 전면 개편 및 에피소드 관리
+
+### 추가된 기능
+- **이머시브 에디터 (Immersive Editor)**: 집필에 온전히 집중할 수 있는 720px 중앙 정렬 페이퍼 카드 레이아웃
+- **에피소드 시스템**: 
+  - 다중 에피소드(화차) 생성 및 관리 기능 
+  - 드롭다운 방식의 빠른 에피소드 전환
+  - 실시간 자동 저장 (Auto-save) 및 드래프트 상태 관리
+- **AI 어시스턴트 고도화**:
+  - **AI 패널 UI 개편**: 베이지색 테마 및 직관적인 액션 칩(리라이트, 설정 묘사 등) 도입
+  - **미니멀 커맨드바**: 평소에는 숨겨져 있다가 필요할 때만 확장되는 하단 AI 프롬프트 바
+
+### 디자인 시스템 변경 (Story Room)
+- **Visual Concept**: "배경은 존재를 지우고, 에디터만 물리적 실체를 가진다"
+- **Typography**: 
+  - 본문 가독성을 위한 2배 줄간격 및 장평 조정
+  - 첫 글자 드롭캡(Drop Cap) 스타일링으로 문학적 감성 강화
+  - 제목/부제목 및 플레이스홀더 타이포그래피 개선
+- **Color Palette**: 
+  - 배경: `#FAFAF7` (Warm Off-white)
+  - 에디터: White Paper with Soft Shadow
+  - AI 포인트 컬러: Teal (`#408578`) & Amber
+
+### 파일 변경
+#### 신규 파일
+- `src/actions/chapter-actions.ts`: 챕터 CRUD 및 자동 저장 서버 액션
+
+#### 수정된 파일
+- `src/components/editor/FocusLayout.tsx`: 챕터 상태 관리 및 레이아웃 구조 개편
+- `src/components/editor/TiptapEditor.tsx`: 720px 고정너비, 타이포그래피 스타일, 드롭캡 추가
+- `src/components/editor/AICommandBar.tsx`: 미니멀 UI 및 자동 확장/축소 로직 적용
+- `src/components/editor/ContextHeader.tsx`: 에피소드 네비게이션(드롭다운) 추가
+- `src/components/editor/AIPanel.tsx`: 베이지 테마 및 챗 UI 개선
+
+---
+
 ## [2026-02-03] 인물 관계도 시각화 및 UX 고도화
 
 ### 추가된 기능

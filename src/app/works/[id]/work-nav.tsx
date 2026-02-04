@@ -51,6 +51,14 @@ export default function WorkNav({ id }: { id: string }) {
             >
                 연대기
             </Link>
+            <Link
+                href={`/works/${id}/story-room`}
+                className={clsx(styles.link, pathname.startsWith(`/works/${id}/story-room`) && styles.activeLink)}
+            >
+                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    ⚡ 스토리 룸
+                </span>
+            </Link>
         </nav>
     );
 }

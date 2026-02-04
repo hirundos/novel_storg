@@ -117,6 +117,44 @@
 - `upsertRelationship(formData)`: 생성/수정 통합
 - `deleteRelationship(workId, relationshipId)`: 삭제
 +
++## 스토리 룸 (Story Room)
++
++### 개요
++작가가 집필에 온전히 집중할 수 있도록 설계된 이머시브 에디터 공간입니다. "배경은 존재를 지우고, 에디터만 물리적 실체를 가진다"는 디자인 철학 아래 구축되었습니다.
++
++### 접근 경로
++- **경로**: `/works/[id]/story-room`
++- **파일**: `src/app/works/[id]/story-room/page.tsx`, `src/components/editor/FocusLayout.tsx`
++
++### 핵심 기능
++
++#### 1. 이머시브 에디터 (Immersive Editor)
++- **구현**: `src/components/editor/TipTapEditor.tsx`
++- **특징**:
++  - **720px 페이퍼 레이아웃**: 시선 분산을 막고 글쓰기에 최적화된 중앙 정렬 카드 UI
++  - **프리미엄 타이포그래피**: 첫 글자 드롭캡(Drop Cap), 2배 줄간격, 우아한 명조체 제목
++  - **자동 저장 (Auto-save)**: 입력 멈춤 1초 후 자동으로 `chapters` 테이블에 draft 상태로 저장
++
++#### 2. 에피소드(회차) 관리 시스템
++- **구현**: `src/components/editor/ContextHeader.tsx`
++- **기능**:
++  - **빠른 전환**: 헤더의 제목 클릭 시 드롭다운 메뉴로 다른 회차로 즉시 이동
++  - **자동 생성**: "새 에피소드" 버튼 클릭 시 다음 회차 번호(제N화) 자동 부여 및 생성
++
++#### 3. AI 어시스턴트 (Dual Interface)
++- **미니멀 커맨드바** (`AICommandBar.tsx`): 
++  - 평소에는 하단에 얇은 바 형태로 대기
++  - 입력 시 확장되어 대화형 인터페이스 제공
++- **사이드 패널** (`AIPanel.tsx`):
++  - 우측에서 설정 정보(Context) 열람 및 '리라이트', '묘사 추천' 등 퀵 액션 수행
++
++### Server Actions
++**파일**: `src/actions/chapter-actions.ts`
++- `getChapters(workId)`: 작품의 모든 챕터 목록 조회 (화수 정렬)
++- `createChapter(workId)`: 다음 화차 번호를 계산하여 새 챕터 생성
++- `saveChapter(chapterId, content)`: 챕터 본문(draft_content) 비동기 저장
++- `deleteChapter(workId, chapterId)`: 챕터 삭제
++
 +## 연대기 (Chronology)
 +
 +### 기능 개요

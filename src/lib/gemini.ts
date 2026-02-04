@@ -16,7 +16,7 @@ export async function generateEmbedding(text: string): Promise<number[]> {
     return result.embedding.values;
 }
 
-export async function generateCompletion(prompt: string, modelName: string = 'gemini-1.5-flash'): Promise<string> {
+export async function generateCompletion(prompt: string, modelName: string = 'gemini-2.5-flash'): Promise<string> {
     if (!apiKey) throw new Error('GEMINI_API_KEY is missing');
 
     const model = genAI.getGenerativeModel({ model: modelName });
